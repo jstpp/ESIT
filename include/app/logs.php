@@ -100,13 +100,13 @@
         color: var(--text);
         padding: 0.5vmax 1vmax;
         transition: 0.3s;
+        border-radius: 0.5vmax;
     }
 
     #pages_switch a:hover, #pages_switch .selected {
         background-color: var(--text);
         color: var(--container-hover-bg);
         padding: 0.5vmax 1vmax;
-        border-radius: 0.5vmax;
     }
 </style>
 

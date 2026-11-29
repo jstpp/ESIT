@@ -10,8 +10,10 @@ function flush_dead_letter_queue($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_us
         $connection = new AMQPStreamConnection($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password);
         $channel = $connection->channel();
 
+        $db_query = $pdo->prepare('UPDATE SUBMISSIONS SET is_in_dlq=1, score=0, score_percentage=0 WHERE SUBMISSION_ID=:sid');
+
         while (true) {
-            $msg = $channel->basic_get('esit.dlq', true);
+            $msg = $channel->basic_get('esit.dlq', false);
             if ($msg === null) {
                 break;
             }
@@ -24,18 +26,20 @@ function flush_dead_letter_queue($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_us
             );
 
             if ($sid === false || $sid <= 0) {
+                $msg->reject(false);
                 continue;
             }
 
             try {
-                $db_query = $pdo->prepare('UPDATE SUBMISSIONS SET is_in_dlq=1, score=0, score_percentage=0 WHERE SUBMISSION_ID=:sid');
                 $db_query->execute(['sid' => $sid]);
             } catch (Throwable $t) {
                 extended_exception_handler($t);
+                $msg->nack(true);
                 return false;
             }
         }
 
+        if ($msg!=null) $msg->ack();
         $channel->close();
         $connection->close();
         return true;

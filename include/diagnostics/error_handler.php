@@ -1,13 +1,66 @@
 <?php
 
-function log_error(string $category, string $ip, string $content, string $details, $pdo): bool
+require_once(__DIR__ . '/../../public/app/modules/composer/vendor/autoload.php');
+
+use Monolog\Logger;
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+
+function monolog_setup(): ?Logger
 {
+    try {
+        $logger = new Logger('esit');
+        $logger->pushHandler(
+            new StreamHandler('php://stdout', Level::Debug)
+        );
+        return $logger;
+    } catch (Throwable $t) {
+        extended_exception_handler($t);
+        return null;
+    }
+}
+
+function monolog_log(Logger $logger, string $content, string $category, array $context = []): void
+{
+    $content = strip_tags($content);
+    switch ($category)
+    {
+        case "debug":
+            $logger->debug($content);
+            break;
+        case "info":
+            $logger->info($content);
+            break;
+        case "warning":
+            $logger->warning($content);
+            break;
+        case "exception":
+            $logger->warning($content);
+            break;
+        case "error":
+            $logger->error($content);
+            break;
+        case "fatal":
+            $logger->critical($content);
+            break;
+        default:
+            $logger->notice($content);
+    }
+}
+
+function log_error(string $category, string $ip, string $content, string $details): bool
+{
+    global $pdo;
+
     try {
         $db_query = $pdo->prepare('INSERT INTO LOGS (category, ip, content, details) VALUES (:category, :ip, :content, :details)');
         $db_query->execute(['category' => $category,
                             'ip' => $ip,
                             'content' => $content,
                             'details' => $details]);
+        
+        $logger = monolog_setup();
+        if ($logger!=null) monolog_log($logger, $content, $category);
 
         if (boolval(get_misc_value('plugin_debugging'))) {
             insert_flash_message($category, "Ups...", $content);
@@ -71,7 +124,7 @@ function extended_fatal_error_handler(): void
         $content = "Logged fatal error <code>" . htmlentities($error_type) . "</code> in <code>" . htmlentities($error['file']) . ":" . htmlentities($error['line']) . "</code> triggered by <code>" . htmlentities($ip) . "</code>.";
         $details = "[" . htmlentities($ip) . "; " . htmlentities($error_type) . "; " . htmlentities($error['file']) . ":" . htmlentities($error['line']) . "]\n" . htmlentities($error['message']);
 
-        log_error("fatal", $ip, $content, $details, $pdo);
+        log_error("fatal", $ip, $content, $details);
     } catch (Throwable) {
         emergency_display();
         return;
@@ -85,7 +138,7 @@ function extended_error_handler(int $errno, string $errstr, string $errfile, int
         $ip = get_real_client_ip();
         $content = "Logged an <b>error</b> <code>" . htmlentities($error_type) . "</code> in <code>" . htmlentities($errfile) . ":" . htmlentities($errline) . "</code> triggered by <code>" . htmlentities($ip) . "</code>.";
         $details = "[" . htmlentities($ip) . "; " . htmlentities($error_type) . "; " . htmlentities($errfile) . ":" . htmlentities($errline) . "]\n" . htmlentities($errstr);
-        return log_error("error", $ip, $content, $details, $pdo);
+        return log_error("error", $ip, $content, $details);
     } catch (Throwable) {
         emergency_display();
         return true;
@@ -98,7 +151,7 @@ function extended_exception_handler(Throwable $e): bool
         $ip = get_real_client_ip();
         $content = "Logged an <b>exception</b> in <code>" . htmlentities($e->getFile()) . ":" . htmlentities($e->getLine()) . "</code> triggered by <code>" . htmlentities($ip) . "</code>.";
         $details = "[" . htmlentities($ip) . "; EXCEPTION (" . htmlentities(get_class($e)) . "); " . htmlentities($e->getFile()) . ":" . htmlentities($e->getLine()) . "]\n" . htmlentities($e->getMessage());
-        return log_error("exception", $ip, $content, $details, $pdo);
+        return log_error("exception", $ip, $content, $details);
     } catch (Throwable) {
         emergency_display();
         return true;

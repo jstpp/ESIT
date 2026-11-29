@@ -212,7 +212,11 @@ try {
     if (!is_array($data) || !isset($data['tag'], $data['nonce'], $data['content'])) {
         raise_error_and_die();
     }
-    $tag = base64_decode($data['tag']);
+    $tag = base64_decode($data['tag'], true);
+
+    if ($tag === false || strlen($tag) !== 16) {
+        raise_error_and_die();
+    }
 
     try {
         $submission = decrypt_payload($data, $tag, $worker_network_private_key);

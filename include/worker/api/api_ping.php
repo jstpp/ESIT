@@ -6,7 +6,12 @@
 
     $raw = file_get_contents('php://input');
     $data = json_decode($raw, true);
-    $tag = base64_decode($data['tag']);
+    $tag = base64_decode($data['tag'], true);
+
+    if ($tag === false || strlen($tag) !== 16) {
+        http_response_code(400);
+        exit;
+    }
 
     $content = json_decode(openssl_decrypt($data['content'], 'AES-128-GCM', $worker_network_private_key, $options = 0, base64_decode($data['nonce']), $tag), true);
 
