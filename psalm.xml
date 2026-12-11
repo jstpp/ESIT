@@ -10,4 +10,14 @@
         <directory name="public/"/>
         <directory name="include/"/>
     </projectFiles>
+
+    <globals>
+        <var name="rabbit_mq_host" type="string"/>
+        <var name="rabbit_mq_port" type="numeric-string"/>
+        <var name="rabbit_mq_user" type="string"/>
+        <var name="rabbit_mq_password" type="string"/>
+
+        <var name="pdo" type="PDO"/>
+        <var name="redis" type="Redis"/>
+    </globals>
 </psalm>
