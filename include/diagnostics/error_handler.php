@@ -23,8 +23,7 @@ function monolog_setup(): ?Logger
 function monolog_log(Logger $logger, string $content, string $category, array $context = []): void
 {
     $content = strip_tags($content);
-    switch ($category)
-    {
+    switch ($category) {
         case "debug":
             $logger->debug($content);
             break;
@@ -58,9 +57,11 @@ function log_error(string $category, string $ip, string $content, string $detail
                             'ip' => $ip,
                             'content' => $content,
                             'details' => $details]);
-        
+
         $logger = monolog_setup();
-        if ($logger!=null) monolog_log($logger, $content, $category);
+        if ($logger != null) {
+            monolog_log($logger, $content, $category);
+        }
 
         if (boolval(get_misc_value('plugin_debugging'))) {
             insert_flash_message($category, "Ups...", $content);

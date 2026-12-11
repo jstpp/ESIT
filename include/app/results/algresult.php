@@ -39,7 +39,9 @@ function flush_dead_letter_queue($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_us
             }
         }
 
-        if ($msg!=null) $msg->ack();
+        if ($msg != null) {
+            $msg->ack();
+        }
         $channel->close();
         $connection->close();
         return true;

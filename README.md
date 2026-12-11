@@ -1,7 +1,9 @@
 <center>
+<div style="width: 60%;">
 
 ![ESIT](public/img/esit_blue.png)
 
+</div>
 </center>
 <p align="center">
 <img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="CodeFactor" />

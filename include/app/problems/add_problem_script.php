@@ -268,23 +268,22 @@ try {
         }
     } elseif ((int)$_POST['problem_type'] == 2) {
         $ctf_template = filter_var($_POST['ctf_template_select'] ?? null, FILTER_VALIDATE_INT) ?? 0;
-        if(!$ctf_template || $ctf_template <= 0 || $ctf_template > 3 || !isset($_POST['ctf_flag']))
-        {
+        if (!$ctf_template || $ctf_template <= 0 || $ctf_template > 3 || !isset($_POST['ctf_flag'])) {
             echo($ctf_template . $_POST['ctf_flag']);
             kick();
         }
 
-        switch($ctf_template)
-        {
+        switch ($ctf_template) {
             case 1:
                 $port = -1;
                 $exposure_time = -1;
-                if (!isset($_FILES['ctf_file']) 
+                if (
+                    !isset($_FILES['ctf_file'])
                     || !process_alg_check(
-                        $_FILES['ctf_file'], 
+                        $_FILES['ctf_file'],
                         strtolower(pathinfo($_FILES['ctf_file']['name'], PATHINFO_EXTENSION))
-                        )
-                    ) {
+                    )
+                ) {
                     if ($pdo->inTransaction()) {
                         $pdo->rollBack();
                     }
@@ -301,13 +300,21 @@ try {
                 break;
             case 2:
                 $port = filter_var($_POST['ctf_exposed_port'] ?? null, FILTER_VALIDATE_INT) ?? 0;
-                if (!$port || $port <= 0 || $port >= 65536) kick();
+                if (!$port || $port <= 0 || $port >= 65536) {
+                    kick();
+                }
 
                 $exposure_time = filter_var($_POST['ctf_exposure_time_2'] ?? null, FILTER_VALIDATE_INT) ?? 0;
-                if (!$exposure_time || $exposure_time <= 1 || $exposure_time >= 61) kick();
+                if (!$exposure_time || $exposure_time <= 1 || $exposure_time >= 61) {
+                    kick();
+                }
 
-                if (!isset($_FILES['ctf_dockerfile'], $_POST['ctf_exposed_port'])) kick();
-                if (!process_alg_check($_FILES['ctf_dockerfile'], strtolower(pathinfo($_FILES['ctf_dockerfile']['name'], PATHINFO_EXTENSION)))) kick();
+                if (!isset($_FILES['ctf_dockerfile'], $_POST['ctf_exposed_port'])) {
+                    kick();
+                }
+                if (!process_alg_check($_FILES['ctf_dockerfile'], strtolower(pathinfo($_FILES['ctf_dockerfile']['name'], PATHINFO_EXTENSION)))) {
+                    kick();
+                }
                 if (!process_ctf_private_create_root($content_id)) {
                     throw new Exception("Cannot create ctf directories");
                 }

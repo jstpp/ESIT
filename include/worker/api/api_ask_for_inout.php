@@ -58,10 +58,8 @@ if ($pid <= 0) {
 
 if (is_dir(__DIR__ . '/../alg/' . $content['problem_id'] . "/")) {
     echo(base64_encode(file_get_contents(zip_inout($content['problem_id']))));
-
-} else if (is_dir(__DIR__ . '/../ctf-private/' . $content['problem_id'] . "/")) {
+} elseif (is_dir(__DIR__ . '/../ctf-private/' . $content['problem_id'] . "/")) {
     echo(base64_encode(file_get_contents(zip_inout($content['problem_id'], "ctf-private"))));
-
 } else {
     http_response_code(404);
     echo('Problem (' . $content["problem_id"] . ') inout not found. Directory for problem ' . $content['problem_id'] . ' doesn\'t exist');

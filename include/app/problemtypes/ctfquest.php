@@ -89,19 +89,17 @@
             $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
             $ctf = $db_query->fetch();
 
-            switch($ctf['mode'])
-            {
-                case 1:
-                    echo('<a class="forminput_a" href="process.php?r=get_content&mode=ctffile&cid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '" download>' . __("Download file") . '</a>');
-                    break;
-                case 2:
-                #case 3:
-                    $db_query = $pdo->prepare('SELECT * FROM CTF_SESSIONS WHERE content_id=:cid AND user_id=:uid AND end_time>current_timestamp() ORDER BY end_time DESC LIMIT 1');
-                    $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'uid' => $_SESSION['AUTH_ID']]);
+        switch ($ctf['mode']) {
+            case 1:
+                echo('<a class="forminput_a" href="process.php?r=get_content&mode=ctffile&cid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '" download>' . __("Download file") . '</a>');
+                break;
+            case 2:
+            case 3:
+                $db_query = $pdo->prepare('SELECT * FROM CTF_SESSIONS WHERE content_id=:cid AND user_id=:uid AND end_time>current_timestamp() ORDER BY end_time DESC LIMIT 1');
+                $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'uid' => $_SESSION['AUTH_ID']]);
 
-                    if($row = $db_query->fetch())
-                    {
-                        echo('<br /><div id="active_ctf_container" data-start="' . strtotime($row['start_time'] . ' UTC') . '" data-end="' . strtotime($row['end_time'] . ' UTC') . '">
+                if ($row = $db_query->fetch()) {
+                    echo('<br /><div id="active_ctf_container" data-start="' . strtotime($row['start_time'] . ' UTC') . '" data-end="' . strtotime($row['end_time'] . ' UTC') . '">
                             <a class="forminput_a" href="' . $row['access_url'] . '">Enter the sandbox</a>
                             <br /><br /><br />
                             <div id="active_ctf_container_progress_bar">
@@ -109,11 +107,11 @@
                             </div>
                             <p>' . __("Time remaining") . ': <span id="active_ctf_container_timer"></span></p>
                         </div>');
-                    } else {
-                        echo('<form id="host_sandbox_form" method="POST" action="process.php?r=request_ctf_hosting&pid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '"><input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" /></form><a class="forminput_a" onClick="document.getElementById(\'host_sandbox_form\').submit();">' . __("Start sandbox") . '</a>');
-                    }
-                    break;
-            }
+                } else {
+                    echo('<form id="host_sandbox_form" method="POST" action="process.php?r=request_ctf_hosting&pid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '"><input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" /></form><a class="forminput_a" onClick="document.getElementById(\'host_sandbox_form\').submit();">' . __("Start sandbox") . '</a>');
+                }
+                break;
+        }
         ?>
     </center>
     <script>

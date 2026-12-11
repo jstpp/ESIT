@@ -8,10 +8,10 @@
     $data = json_decode($raw, true);
     $tag = base64_decode($data['tag'], true);
 
-    if ($tag === false || strlen($tag) !== 16) {
-        http_response_code(400);
-        exit;
-    }
+if ($tag === false || strlen($tag) !== 16) {
+    http_response_code(400);
+    exit;
+}
 
     $content = json_decode(openssl_decrypt($data['content'], 'AES-128-GCM', $worker_network_private_key, $options = 0, base64_decode($data['nonce']), $tag), true);
 
@@ -41,15 +41,17 @@ try {
     try {
         $misc = json_decode($content['misc'], true);
         try {
-            if (isset($misc['ctf_ready']))
-            {
-                foreach ($misc['ctf_ready'] as $session)
-                {
-                    if (!isset(
-                        $session['start_time'],
-                        $session['access_url'],
-                        $session['session_id']
-                    )) continue;
+            if (isset($misc['ctf_ready'])) {
+                foreach ($misc['ctf_ready'] as $session) {
+                    if (
+                        !isset(
+                            $session['start_time'],
+                            $session['access_url'],
+                            $session['session_id']
+                        )
+                    ) {
+                        continue;
+                    }
 
                     $db_query = $pdo->prepare('
                         UPDATE CTF_SESSIONS AS s

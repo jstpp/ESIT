@@ -262,18 +262,17 @@ if ($isfound != 1) {
                         "id" => 2,
                         "title" => __("Dockerfile-customizable gVisor sandbox with one port exposed")
                     ),
-                    #array(
-                    #    "id" => 3,
-                    #    "title" => __("PHP website hosted inside an nsjail sandbox")
-                    #),
+                    array(
+                        "id" => 3,
+                        "title" => __("PHP website hosted inside an nsjail sandbox")
+                    ),
                 ];
-            ?>
+                ?>
             <select name="ctf_template_select" id="ctf_template_select" class="forminput" style="margin-left: 2.5%;" onchange="update_customization(this);">
                 <?php
-                    foreach($ctf_templates as $template)
-                    {
-                        echo("<option value='" . $template['id'] . "'>" . $template['title'] . "</option>");
-                    }
+                foreach ($ctf_templates as $template) {
+                    echo("<option value='" . $template['id'] . "'>" . $template['title'] . "</option>");
+                }
                 ?>
             </select>
             <script>
