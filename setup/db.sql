@@ -130,6 +130,33 @@ CREATE TABLE `CONTENT` (
   `stars` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Table structure for table `CONTENT_CTF`
+--
+
+CREATE TABLE `CONTENT_CTF` (
+  `CONTENT_ID` int(11) NOT NULL,
+  `mode` int(11) NOT NULL DEFAULT 1,
+  `exposed_port` int(11) NOT NULL DEFAULT -1,
+  `exposure_time` int(11) NOT NULL DEFAULT 10 -- Exposure time in minutes
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `CTF_SESSIONS`
+--
+
+CREATE TABLE `CTF_SESSIONS` (
+  `SESSION_ID` int(11) NOT NULL,
+  `content_id` int(11) NOT NULL,
+  `user_id` char(36) NOT NULL,
+  `request_time` datetime NOT NULL DEFAULT current_timestamp(),
+  `start_time` datetime NOT NULL DEFAULT current_timestamp(),
+  `end_time` datetime NOT NULL DEFAULT current_timestamp(),
+  `access_url` text NOT NULL DEFAULT ('-')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- --------------------------------------------------------
 
 --
@@ -421,6 +448,19 @@ ALTER TABLE `CONTENT`
   ADD KEY `author_id` (`author_id`);
 
 --
+-- Indexes for table `CONTENT_CTF`
+--
+ALTER TABLE `CONTENT_CTF`
+  ADD PRIMARY KEY (`CONTENT_ID`);
+
+--
+-- Indexes for table `CTF_SESSIONS`
+--
+ALTER TABLE `CTF_SESSIONS`
+  ADD PRIMARY KEY (`SESSION_ID`),
+  ADD KEY `ctf_cid` (`content_id`);
+
+--
 -- Indexes for table `CHANNELS`
 --
 ALTER TABLE `CHANNELS`
@@ -610,6 +650,12 @@ ALTER TABLE `TERMS`
   MODIFY `TERM_ID` int(11) NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT for table `CTF_SESSIONS`
+--
+ALTER TABLE `CTF_SESSIONS`
+  MODIFY `SESSION_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `TEST_QUESTIONS`
 --
 ALTER TABLE `TEST_QUESTIONS`
@@ -700,6 +746,18 @@ ALTER TABLE `NOTIFICATIONS`
 ALTER TABLE `CONTENT`
   ADD CONSTRAINT `author_id` FOREIGN KEY (`author_id`) REFERENCES `USERS` (`USER_ID`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `problemset_id` FOREIGN KEY (`problemset`) REFERENCES `PROBLEMSETS` (`SET_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `CONTENT_CTF`
+--
+ALTER TABLE `CONTENT_CTF`
+  ADD CONSTRAINT `ctf_info` FOREIGN KEY (`CONTENT_ID`) REFERENCES `CONTENT` (`CONTENT_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `CTF_SESSIONS`
+--
+ALTER TABLE `CTF_SESSIONS`
+  ADD CONSTRAINT `ctf_bind` FOREIGN KEY (`content_id`) REFERENCES `CONTENT` (`CONTENT_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `CHANNELS`

@@ -663,6 +663,7 @@ if ($is_https) {
             'och'     => ['full_name' => __('Single choice'), 'icon' => 'fa fa-check-square', 'color' => 'rgb(1, 120, 84)'],
             'mch'     => ['full_name' => __('Multiple choice'), 'icon' => 'fa fa-check-square', 'color' => 'rgb(218, 98, 6)'],
             'opn'     => ['full_name' => __('Open-ended'), 'icon' => 'fa fa-pencil-square', 'color' => 'rgba(69, 47, 165, 1)'],
+            'dbt'     => ['full_name' => __('Database task'), 'icon' => 'fas fa-database', 'color' => 'rgb(183, 147, 0)'],
             'vid'     => ['full_name' => __('Video'), 'icon' => 'fas fa-play', 'color' => 'rgb(165, 47, 165)'],
             'art'     => ['full_name' => __('Article'), 'icon' => 'fas fa-book-open', 'color' => 'rgb(110, 67, 14)'],
             'unk'     => ['full_name' => __('Unknown'), 'icon' => 'fas fa-bug', 'color' => 'rgba(120, 120, 120, 1)']

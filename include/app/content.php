@@ -35,8 +35,7 @@ if ($isfound != 1 or (strtotime($publishtime) > strtotime("now") and !has_permis
         text-decoration: none;
     }
     .star_box:hover {
-        color: var(--text);
-        background: transparent;
+        opacity: 0.8;
     }
 </style>
 

@@ -11,7 +11,8 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'getimg'                    => ['mode' => 'non-interactive', 'permission' => 'main.portal.tinyupload', 'path' => 'app/portal/tinyupload.php' , 'csrf_token_required' => false],
         'deletepost'                => ['mode' => 'interactive', 'permission' => 'main.portal.deletepost', 'path' => 'app/portal/deletepost.php', 'required' => ['id'], 'csrf_token_required' => true],
         'modifypost'                => ['mode' => 'interactive', 'permission' => 'main.portal.modifypost', 'path' => 'app/portal/modifypost_db.php', 'required' => ['id'], 'csrf_token_required' => true],
-        'send_alg_solution'         => ['mode' => 'interactive', 'permission' => 'main.send_alg_solution', 'path' => 'worker/mq_producer.php', 'required' => ['lang', 'pid'], 'csrf_token_required' => true],
+        'send_alg_solution'         => ['mode' => 'interactive', 'permission' => 'main.send_alg_solution', 'path' => 'worker/submission_enqueue.php', 'required' => ['lang', 'pid'], 'csrf_token_required' => true],
+        'request_ctf_hosting'       => ['mode' => 'interactive', 'permission' => 'main.request_ctf_hosting', 'path' => 'app/problems/request_ctf_hosting.php', 'required' => ['pid'], 'csrf_token_required' => true],
         'api_get_results'           => ['mode' => 'worker-api', 'permission' => 'main.api_get_results', 'path' => 'worker/api/api_get_results.php', 'csrf_token_required' => false],
         'ask_for_inout'             => ['mode' => 'worker-api', 'permission' => 'main.ask_for_inout', 'path' => 'worker/api/api_ask_for_inout.php', 'csrf_token_required' => false],
         'ping'                      => ['mode' => 'worker-api', 'permission' => 'main.ping', 'path' => 'worker/api/api_ping.php', 'csrf_token_required' => false],
@@ -41,7 +42,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'get_content'               => ['mode' => 'content-delivery', 'permission' => 'main.get_content', 'path' => 'app/content_delivery/get_content.php', 'csrf_token_required' => false],
         'follow_channel'            => ['mode' => 'interactive', 'permission' => 'main.social.follow_channel', 'path' => 'app/channels/follow_channel.php', 'required' => ['id'], 'csrf_token_required' => true],
         'star_content'              => ['mode' => 'interactive', 'permission' => 'main.social.star_content', 'path' => 'app/problems/star_content.php', 'required' => ['id'], 'csrf_token_required' => true],
-        'problem_recheck'           => ['mode' => 'interactive', 'permission' => 'main.solutions.exec.recheck', 'path' => 'worker/mq_producer.php', 'required' => ['sid'], 'csrf_token_required' => true],
+        'problem_recheck'           => ['mode' => 'interactive', 'permission' => 'main.solutions.exec.recheck', 'path' => 'worker/submission_enqueue.php', 'required' => ['sid'], 'csrf_token_required' => true],
         'request_recheck'           => ['mode' => 'interactive', 'permission' => 'main.solutions.request_recheck', 'path' => 'app/problems/request_reevaluation.php', 'required' => ['sid'], 'csrf_token_required' => true],
         'search'                    => ['mode' => 'non-interactive', 'permission' => 'main.channels.search', 'path' => 'app/content/search.php', 'required' => ['key'], 'csrf_token_required' => false]
     ];
@@ -120,7 +121,17 @@ if (boolval(get_misc_value('plugin_debugging'))) {
     if (!empty($script_config['csrf_token_required']) && $script_config['csrf_token_required'] == true) {
         $csrf_token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '-';
         if (!hash_equals($_SESSION['CSRF_TOKEN'] ?? '', $csrf_token)) {
-            kick();
+            #kick();
+            var_dump([
+                'method' => $_SERVER['REQUEST_METHOD'],
+                'post_keys' => array_keys($_POST),
+                'file_keys' => array_keys($_FILES),
+                'content_type' => $_SERVER['CONTENT_TYPE'] ?? null,
+                'content_length' => $_SERVER['CONTENT_LENGTH'] ?? null,
+                'post_max_size' => ini_get('post_max_size'),
+                'enable_post_data_reading' => ini_get('enable_post_data_reading')
+            ]);
+            die;
         }
     }
 

@@ -4,10 +4,10 @@
     header("Access-Control-Allow-Methods: POST");
     header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-function zip_inout($problem_id): string
+function zip_inout($problem_id, string $searchdir = "alg"): string
 {
-    $pathdir = __DIR__ . '/../alg/' . $problem_id . '/';
-    $zipcreated = __DIR__ . '/../alg/' . $problem_id . "/" . $problem_id . ".zip";
+    $pathdir = __DIR__ . '/../' . $searchdir . '/' . $problem_id . '/';
+    $zipcreated = __DIR__ . '/../' . $searchdir . '/' . $problem_id . "/" . $problem_id . ".zip";
     $zip = new ZipArchive();
 
     if ($zip -> open($zipcreated, ZipArchive::CREATE) === true) {
@@ -58,9 +58,12 @@ if ($pid <= 0) {
 
 if (is_dir(__DIR__ . '/../alg/' . $content['problem_id'] . "/")) {
     echo(base64_encode(file_get_contents(zip_inout($content['problem_id']))));
-    http_response_code(200);
+
+} else if (is_dir(__DIR__ . '/../ctf-private/' . $content['problem_id'] . "/")) {
+    echo(base64_encode(file_get_contents(zip_inout($content['problem_id'], "ctf-private"))));
+
 } else {
     http_response_code(404);
-    echo('Problem (' . $content["problem_id"] . ') inout not found. ' . __DIR__ . '/../alg/' . $content['problem_id'] . " doesn't exist");
+    echo('Problem (' . $content["problem_id"] . ') inout not found. Directory for problem ' . $content['problem_id'] . ' doesn\'t exist');
     die;
 }

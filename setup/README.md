@@ -40,6 +40,7 @@ The service should be available on `localhost:80` unless you change it. The firs
 | File | Container | Description |
 | --- | --- | --- |
 | `seccomp.json` | `worker` | seccomp profile for worker |
+| `esit-worker-apparmored` | `worker` | apparmor profile for worker |
 | `README.md` | `N/A` | this file |
 
 

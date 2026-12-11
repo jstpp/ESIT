@@ -12,6 +12,7 @@
         background-color: var(--container-hover-bg); 
         font-family: inherit;
         cursor: pointer;
+        border-radius: 0.5vmax;
         transition: 0.4s;
     }
     .window .forminput:hover {

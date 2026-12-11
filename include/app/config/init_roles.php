@@ -33,6 +33,7 @@ function load_initial_roles($pdo, $roles_set = null): bool
             'priority' => 90,
             'permissions' => array(
                 'main.send_alg_solution',
+                'main.request_ctf_hosting',
                 'main.verify_*',
                 'main.settings_appearance',
                 'main.change_password',

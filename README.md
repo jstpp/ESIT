@@ -1,11 +1,15 @@
-# <img src="https://media2.giphy.com/media/QssGEmpkyEOhBCb7e1/giphy.gif?cid=ecf05e47a0n3gi1bfqntqmob8g9aid1oyj2wr3ds3mg700bl&rid=giphy.gif" width="25" style="user-select: none;">  ESIT
+<center>
 
+![ESIT](public/img/esit_blue.png)
+
+</center>
 <p align="center">
 <img src="https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge" alt="CodeFactor" />
 <img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/jstpp/esit?style=for-the-badge">
 <a href="https://www.codefactor.io/repository/github/jstpp/esit"><img src="https://www.codefactor.io/repository/github/jstpp/esit/badge?style=for-the-badge" alt="CodeFactor" /></a>
 <a href="https://securityscorecards.dev/viewer/?uri=github.com/jstpp/ESIT"><img src="https://img.shields.io/ossf-scorecard/github.com/jstpp/ESIT?label=openssf+scorecard&style=for-the-badge" alt="CodeFactor" /></a>
 </p>
+<br />
 
 🇺🇸 `ESIT` is an online platform for cybersecurity and algorithmics labs (part of "Open Computer Science Project"). Measure execution time and limit memory inside nsjail-based sandbox environments. Divide your content into sets of exercises and show your results with scoreboards. Extend and customize platform features with community plugins from GitHub.
 
@@ -60,7 +64,7 @@ To run algorithmic solutions on your instance make sure you have functional work
 
 ### Evaluation of CTF solutions
 
-ESIT's support for CTF solutions is limited (at the moment) to cases where the flag is hidden inside a single file. Hosting more sophisticated challenges in [nsjail](https://github.com/google/nsjail) is planned in the future.
+ESIT currently supports CTF challenges only when the flag is hidden within a single file. More sophisticated challenges can be hosted using a separate ESIT-Island instance (Kubernetes with gVisor). Integration with ESIT-Island is currently experimental. Its public repository will be available soon.
 
 ### Evaluation of other types of content
 

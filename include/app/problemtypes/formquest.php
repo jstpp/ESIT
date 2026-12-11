@@ -32,24 +32,7 @@
         font-family: inherit;
         cursor: pointer;
         transition: 0.4s;
-    }
-    .window .forminput:hover {
-        background-color: var(--bg);
-    }
-
-    .tox {
-        width: 90%;
-        margin-left: 5%;
-    }
-
-    .window .forminput {
-        border: 0; 
-        padding: 1vw 1.5vw; 
-        color: var(--text); 
-        background-color: var(--container-hover-bg); 
-        font-family: inherit;
-        cursor: pointer;
-        transition: 0.4s;
+        border-radius: 0.5vmax;
     }
     .window .forminput:hover {
         background-color: var(--bg);

@@ -250,9 +250,83 @@ if ($isfound != 1) {
                 }
             </script>
         </div>
-        <div class="window" id="ctf_file">
-            <h2 class="window_title" style="margin-left: 2.5%;"><?php echo(__("File")); ?> (Capture The Flag)</h2>
-            <input type="file" style="margin-left: 2.5%;" name="ctf_file"/>
+        <div class="window" id="ctf_template">
+            <h2 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Templates")); ?> (Capture The Flag)</h2>
+            <?php
+                $ctf_templates = [
+                    array(
+                        "id" => 1,
+                        "title" => __("Single file available to download")
+                    ),
+                    array(
+                        "id" => 2,
+                        "title" => __("Dockerfile-customizable gVisor sandbox with one port exposed")
+                    ),
+                    #array(
+                    #    "id" => 3,
+                    #    "title" => __("PHP website hosted inside an nsjail sandbox")
+                    #),
+                ];
+            ?>
+            <select name="ctf_template_select" id="ctf_template_select" class="forminput" style="margin-left: 2.5%;" onchange="update_customization(this);">
+                <?php
+                    foreach($ctf_templates as $template)
+                    {
+                        echo("<option value='" . $template['id'] . "'>" . $template['title'] . "</option>");
+                    }
+                ?>
+            </select>
+            <script>
+                function update_customization(select)
+                {
+                    const container = document.getElementById(
+                        "ctf_template_customization"
+                    );
+
+                    container.querySelectorAll(
+                        '[id^="ctf_template_customization_no_"]'
+                    ).forEach(element => {
+                        const active = element.id ===
+                            "ctf_template_customization_no_" + select.value;
+
+                        element.style.display = active ? "block" : "none";
+
+                        element.querySelectorAll("input, select, textarea")
+                            .forEach(input => {
+                                input.disabled = !active;
+                            });
+                    });
+                }
+
+                document.addEventListener("DOMContentLoaded", () => {
+                    update_customization(
+                        document.getElementById("ctf_template_select")
+                    );
+                });
+            </script>
+            <br />
+            <br />
+        </div>
+        <div class="window" id="ctf_template_customization">
+            <h2 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Template customization")); ?> (Capture The Flag)</h2>
+            <div id="ctf_template_customization_no_1" style="display: none;">
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("File")); ?></h4>
+                <input type="file" style="margin-left: 2.5%;" name="ctf_file"/>
+            </div>
+            <div id="ctf_template_customization_no_2" style="display: none;">
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Dockerfile")); ?></h4>
+                <input type="file" style="margin-left: 2.5%;" name="ctf_dockerfile"/>
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Port to expose")); ?></h4>
+                <input type="text" class="forminput" style="margin-left: 2.5%;" name="ctf_exposed_port"/>
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Exposure time in minutes")); ?></h4>
+                <input type="number" class="forminput" style="margin-left: 2.5%;" name="ctf_exposure_time_2"/>
+            </div>
+            <div id="ctf_template_customization_no_3" style="display: none;">
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("ZIP archive with static pages (.html/.php)")); ?></h4>
+                <input type="file" style="margin-left: 2.5%;" name="ctf_zip_archive_for_static_pages"/>
+                <h4 class="window_title" style="margin-left: 2.5%;"><?php echo(__("Exposure time in minutes")); ?></h4>
+                <input type="number" class="forminput" style="margin-left: 2.5%;" name="ctf_exposure_time_3"/>
+            </div>
             <br />
             <br />
         </div>
@@ -436,7 +510,8 @@ if ($isfound != 1) {
                 document.getElementById('problem_type').value = 1;
                 document.getElementById('alg_pdf').style.display = 'block';
                 document.getElementById('alg_tests').style.display = 'block';
-                document.getElementById('ctf_file').style.display = 'none';
+                document.getElementById('ctf_template_customization').style.display = 'none';
+                document.getElementById('ctf_template').style.display = 'none';
                 document.getElementById('ctf_flag').style.display = 'none';
                 document.getElementById('test_questions_single').style.display = 'none';
                 document.getElementById('test_questions_multiple').style.display = 'none';
@@ -444,7 +519,8 @@ if ($isfound != 1) {
                 document.getElementById('problem_type').value = 2;
                 document.getElementById('alg_pdf').style.display = 'none';
                 document.getElementById('alg_tests').style.display = 'none';
-                document.getElementById('ctf_file').style.display = 'block';
+                document.getElementById('ctf_template_customization').style.display = 'block';
+                document.getElementById('ctf_template').style.display = 'block';
                 document.getElementById('ctf_flag').style.display = 'block';
                 document.getElementById('test_questions_single').style.display = 'none';
                 document.getElementById('test_questions_multiple').style.display = 'none';
@@ -452,7 +528,8 @@ if ($isfound != 1) {
                 document.getElementById('problem_type').value = 3;
                 document.getElementById('alg_pdf').style.display = 'none';
                 document.getElementById('alg_tests').style.display = 'none';
-                document.getElementById('ctf_file').style.display = 'none';
+                document.getElementById('ctf_template_customization').style.display = 'none';
+                document.getElementById('ctf_template').style.display = 'none';
                 document.getElementById('ctf_flag').style.display = 'none';
                 document.getElementById('test_questions_single').style.display = 'block';
                 document.getElementById('test_questions_multiple').style.display = 'none';
@@ -460,7 +537,8 @@ if ($isfound != 1) {
                 document.getElementById('problem_type').value = 4;
                 document.getElementById('alg_pdf').style.display = 'none';
                 document.getElementById('alg_tests').style.display = 'none';
-                document.getElementById('ctf_file').style.display = 'none';
+                document.getElementById('ctf_template_customization').style.display = 'none';
+                document.getElementById('ctf_template').style.display = 'none';
                 document.getElementById('ctf_flag').style.display = 'none';
                 document.getElementById('test_questions_single').style.display = 'none';
                 document.getElementById('test_questions_multiple').style.display = 'block';
@@ -468,7 +546,8 @@ if ($isfound != 1) {
                 document.getElementById('problem_type').value = 5;
                 document.getElementById('alg_pdf').style.display = 'block';
                 document.getElementById('alg_tests').style.display = 'none';
-                document.getElementById('ctf_file').style.display = 'none';
+                document.getElementById('ctf_template_customization').style.display = 'none';
+                document.getElementById('ctf_template').style.display = 'none';
                 document.getElementById('ctf_flag').style.display = 'none';
                 document.getElementById('test_questions_single').style.display = 'none';
                 document.getElementById('test_questions_multiple').style.display = 'none';

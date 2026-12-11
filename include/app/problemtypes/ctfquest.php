@@ -22,6 +22,7 @@
         cursor: pointer;
         transition: 0.4s;
         text-decoration: none;
+        border-radius: 0.5vmax;
     }
     .window .forminput_a:hover {
         background-color: var(--bg);
@@ -29,6 +30,35 @@
 
     .window input, .window select {
         font: inherit;
+    }
+    #active_ctf_container_progress_bar {
+        width: 100%;
+        max-width: 300px;
+        height: 8px;
+        margin: 15px auto;
+        background-color: #80808030;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    #active_ctf_container_progress_bar_value {
+        height: 100%;
+        width: 0%;
+        background-color: #22c55e;
+        border-radius: 4px;
+        transition: width 0.5s linear,
+                    background-color 0.5s;
+        float: left;
+    }
+    #active_ctf_container_timer {
+        font-size: 0.9em;
+        font-weight: bold;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        text-align: center;
+        margin-top: -5px;
+        opacity: 0.8;
+        position: inline-block;
     }
 </style>
 <div class="window">
@@ -54,8 +84,93 @@
     <br />
     <br />
     <center>
-        <a class="forminput_a" href="process.php?r=get_content&mode=ctffile&cid=<?php echo(filter_var($problemid, FILTER_VALIDATE_INT)); ?>" download><?php echo(__("Download file")); ?></a>
+        <?php
+            $db_query = $pdo->prepare('SELECT * FROM CONTENT INNER JOIN CONTENT_CTF ON CONTENT.CONTENT_ID=CONTENT_CTF.CONTENT_ID WHERE CONTENT.CONTENT_ID=:cid');
+            $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
+            $ctf = $db_query->fetch();
+
+            switch($ctf['mode'])
+            {
+                case 1:
+                    echo('<a class="forminput_a" href="process.php?r=get_content&mode=ctffile&cid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '" download>' . __("Download file") . '</a>');
+                    break;
+                case 2:
+                #case 3:
+                    $db_query = $pdo->prepare('SELECT * FROM CTF_SESSIONS WHERE content_id=:cid AND user_id=:uid AND end_time>current_timestamp() ORDER BY end_time DESC LIMIT 1');
+                    $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'uid' => $_SESSION['AUTH_ID']]);
+
+                    if($row = $db_query->fetch())
+                    {
+                        echo('<br /><div id="active_ctf_container" data-start="' . strtotime($row['start_time'] . ' UTC') . '" data-end="' . strtotime($row['end_time'] . ' UTC') . '">
+                            <a class="forminput_a" href="' . $row['access_url'] . '">Enter the sandbox</a>
+                            <br /><br /><br />
+                            <div id="active_ctf_container_progress_bar">
+                                <div id="active_ctf_container_progress_bar_value"></div>
+                            </div>
+                            <p>' . __("Time remaining") . ': <span id="active_ctf_container_timer"></span></p>
+                        </div>');
+                    } else {
+                        echo('<form id="host_sandbox_form" method="POST" action="process.php?r=request_ctf_hosting&pid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '"><input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" /></form><a class="forminput_a" onClick="document.getElementById(\'host_sandbox_form\').submit();">' . __("Start sandbox") . '</a>');
+                    }
+                    break;
+            }
+        ?>
     </center>
+    <script>
+        (() => {
+            const container = document.getElementById(
+                "active_ctf_container"
+            );
+
+            if (!container) return;
+
+            const bar = document.getElementById(
+                "active_ctf_container_progress_bar_value"
+            );
+            const timer = document.getElementById(
+                "active_ctf_container_timer"
+            );
+
+            const start = Number(container.dataset.start);
+            const end = Number(container.dataset.end);
+
+            const lifetime = end - start;
+
+            function update() {
+                const now = Date.now() / 1000;
+                const remaining = Math.max(0, end - now);
+
+                const seconds = Math.ceil(remaining);
+
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+
+                timer.textContent = [hours, minutes, secs]
+                    .map(value => String(value).padStart(2, "0"))
+                    .join(":");
+
+                const percent = lifetime > 0
+                    ? Math.min(100, remaining / lifetime * 100)
+                    : 0;
+
+                bar.style.width = percent + "%";
+
+                bar.style.backgroundColor =
+                    percent > 50 ? "#22c55e" :
+                    percent > 20 ? "#eab308" :
+                                "#ef4444";
+
+                if (remaining <= 0) {
+                    clearInterval(interval);
+                    location.reload();
+                }
+            }
+
+            const interval = setInterval(update, 1000);
+            update();
+        })();
+    </script>
     <br />
     <br />
 </div>

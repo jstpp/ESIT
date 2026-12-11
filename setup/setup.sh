@@ -81,6 +81,7 @@ else
             mkdir "$SCRIPT_DIR/../include/plugins/"
             mkdir "$SCRIPT_DIR/../include/worker/alg"
             mkdir "$SCRIPT_DIR/../include/worker/ctf"
+            mkdir "$SCRIPT_DIR/../include/worker/ctf-private"
             mkdir "$SCRIPT_DIR/../include/worker/solutions"
             mkdir "$SCRIPT_DIR/../include/storage"
             mkdir "$SCRIPT_DIR/../include/storage/video"
@@ -92,6 +93,7 @@ else
             chmod -R 0775 "$SCRIPT_DIR/../include/plugins/"
             chmod -R 0750 "$SCRIPT_DIR/../include/worker/alg"
             chmod -R 0750 "$SCRIPT_DIR/../include/worker/ctf"
+            chmod -R 0750 "$SCRIPT_DIR/../include/worker/ctf-private"
             chmod -R 0750 "$SCRIPT_DIR/../include/worker/solutions"
             chmod -R 0750 "$SCRIPT_DIR/../include/storage/video"
 

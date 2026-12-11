@@ -1,0 +1,42 @@
+abi <abi/4.0>,
+
+include <tunables/global>
+
+profile esit-worker-apparmored flags=(attach_disconnected) {
+    # Filesystem
+    file,
+
+    # Namespace management
+    userns,
+    mount,
+    remount,
+    umount,
+    pivot_root,
+
+    # Networking
+    network inet stream,
+    network inet6 stream,
+    network inet dgram,
+    network inet6 dgram,
+    network netlink raw,
+    network netlink dgram,
+    unix,
+
+    # Process management
+    signal,
+    ptrace (read, readby) peer=esit-worker-apparmored,
+
+    # Required capabilities
+    capability sys_admin,
+    capability sys_chroot,
+    capability setuid,
+    capability setgid,
+    capability setpcap,
+    capability dac_override,
+    capability dac_read_search,
+    capability net_admin,
+    capability chown,
+    capability fowner,
+    capability fsetid,
+    capability kill,
+}

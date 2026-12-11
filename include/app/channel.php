@@ -251,8 +251,7 @@ if ($row = $db_query->fetch()) {
         text-decoration: none;
     }
     .follow_box:hover {
-        color: var(--text);
-        background: transparent;
+        opacity: 0.8;
     }
     
     

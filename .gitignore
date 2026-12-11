@@ -1,6 +1,7 @@
 **/worker/solutions/*
 **/worker/alg/*
 **/worker/ctf/*
+**/worker/ctf-private/*
 /worker/inout/*
 /worker/logs/*
 /worker/tests/tmp/*
