@@ -187,6 +187,11 @@ if (isset($_SESSION['AUTH_ID']) && $_SESSION['AUTH_2FA_VALID']) {
 									<p>" . __("Your password has been changed successfully") . " - " . __("You can log in now") . ".</p>
 								</div>
 								<br />");
+                        } elseif ($_GET['response'] == "accountdeleted") {
+                            echo("<div class='prompt_window' style='background-color: #00b3ff; border-left: 0.5vmax solid rgb(4, 103, 145);'>
+									<p>" . __("Your account has been deleted") . ".</p>
+								</div>
+								<br />");
                         }
                     }
                     ?>

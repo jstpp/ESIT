@@ -158,7 +158,7 @@ if (!is_logged_in()) {
             }
 
             .button {
-                padding: 1vw 1vw;
+                padding: 0.8vw 1vw;
                 float: right;
                 text-decoration: none;
                 margin-left: 0.5vw;

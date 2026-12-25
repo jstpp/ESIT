@@ -24,12 +24,16 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'save_form'                 => ['mode' => 'interactive', 'permission' => 'main.save_form', 'path' => 'app/problems/save_form_script.php', 'csrf_token_required' => true],
         'check_form'                => ['mode' => 'interactive', 'permission' => 'main.channels.check_form', 'path' => 'app/problems/check_form_script.php', 'csrf_token_required' => true],
         'settings_appearance'       => ['mode' => 'interactive', 'permission' => 'main.settings_appearance', 'path' => 'app/settings/settings_appearance.php', 'csrf_token_required' => true],
+        'delete_account'            => ['mode' => 'interactive', 'permission' => 'main.delete_own_account', 'path' => 'app/user_management/delete_own_account.php', 'csrf_token_required' => true],
         'save_otp'                  => ['mode' => 'interactive', 'permission' => 'main.save_otp', 'path' => 'app/settings/save_otp.php', 'csrf_token_required' => true],
         'modify_content'            => ['mode' => 'interactive', 'permission' => 'main.portal.modify_content', 'path' => 'app/portal/modify_content.php', 'required' => ['page'], 'csrf_token_required' => true],
         'modify_resources'          => ['mode' => 'interactive', 'permission' => 'main.portal.modify_resources', 'path' => 'app/portal/modify_portal_resources.php', 'csrf_token_required' => true],
         'modify_user'               => ['mode' => 'interactive', 'permission' => 'main.user_management.modify_user', 'path' => 'app/user_management/modify_user.php', 'required' => ['uid'], 'csrf_token_required' => true],
         'create_user'               => ['mode' => 'interactive', 'permission' => 'main.user_management.create_user', 'path' => 'app/user_management/create_user.php', 'csrf_token_required' => true],
         'remove_user'               => ['mode' => 'interactive', 'permission' => 'main.user_management.remove_user', 'path' => 'app/user_management/remove_user.php', 'required' => ['uid'], 'csrf_token_required' => true],
+        'create_role'               => ['mode' => 'interactive', 'permission' => 'main.role_management.create_role', 'path' => 'app/role_management/save_role.php', 'csrf_token_required' => true],
+        'modify_role'               => ['mode' => 'interactive', 'permission' => 'main.role_management.modify_role', 'path' => 'app/role_management/save_role.php', 'required' => ['rid'], 'csrf_token_required' => true],
+        'delete_role'               => ['mode' => 'interactive', 'permission' => 'main.role_management.delete_role', 'path' => 'app/role_management/delete_role.php', 'required' => ['rid'], 'csrf_token_required' => true],
         'modify_config'             => ['mode' => 'interactive', 'permission' => 'main.admin.modify_config', 'path' => 'app/config/modify_config.php', 'csrf_token_required' => true],
         'create_channel'            => ['mode' => 'interactive', 'permission' => 'main.channels.create_channel', 'path' => 'app/channels/create_channel.php', 'csrf_token_required' => true],
         'archive_channel'           => ['mode' => 'interactive', 'permission' => 'main.channels.archive_channel', 'path' => 'app/channels/archive_channel.php', 'required' => ['cid'], 'csrf_token_required' => true],
@@ -121,16 +125,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
     if (!empty($script_config['csrf_token_required']) && $script_config['csrf_token_required'] == true) {
         $csrf_token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '-';
         if (!hash_equals($_SESSION['CSRF_TOKEN'] ?? '', $csrf_token)) {
-            #kick();
-            var_dump([
-                'method' => $_SERVER['REQUEST_METHOD'],
-                'post_keys' => array_keys($_POST),
-                'file_keys' => array_keys($_FILES),
-                'content_type' => $_SERVER['CONTENT_TYPE'] ?? null,
-                'content_length' => $_SERVER['CONTENT_LENGTH'] ?? null,
-                'post_max_size' => ini_get('post_max_size'),
-                'enable_post_data_reading' => ini_get('enable_post_data_reading')
-            ]);
+            kick();
             die;
         }
     }

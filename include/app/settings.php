@@ -97,6 +97,11 @@
         <i class="fa fa-bank"></i>&nbsp;&nbsp;<b><?php echo(__("Organization")); ?>:</b>&emsp;&nbsp;<?php echo(htmlentities($user['organization'])); ?><br />
         <i class="fa fa-envelope"></i>&nbsp;&nbsp;<b><?php echo(__("E-mail address")); ?>:</b>&emsp;<?php echo(htmlentities($user['mail'])); ?><br />
     </p>
+    <form id="delete_account_form" method="POST" action="process.php?r=delete_account" style="margin-left: 5%;">
+        <input name="csrf_token" type="hidden" value="<?php echo($_SESSION['CSRF_TOKEN']); ?>" />
+        <a class="button" style="margin-left: 5%;" onClick="document.getElementById('delete_account_form').submit();"><?php echo(__("Delete account")); ?></a>
+    </form>
+    <br style="clear: both;" />
     <br />
 </div>
 <div class="window">

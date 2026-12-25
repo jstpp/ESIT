@@ -36,6 +36,7 @@ function load_initial_roles($pdo, $roles_set = null): bool
                 'main.request_ctf_hosting',
                 'main.verify_*',
                 'main.settings_appearance',
+                'main.delete_own_account',
                 'main.change_password',
                 'main.get_content',
                 'main.display.dashboard',
