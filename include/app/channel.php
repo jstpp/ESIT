@@ -312,7 +312,7 @@ if (has_permission('main.channels.create_problemset')) {
                         $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID=:sid AND publish_time<:currenttime');
                         $db_query->execute(['sid' => $object['id'], 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
                         $set = $db_query->fetch();
-                        $availability = check_problemset_availability($object['id'], $pdo);
+                        $availability = ContentAccessHandler::check_problemset_availability($object['id'], $pdo);
                         if (isset($set)) {
                             if (!isset($set['title']) || empty($set['title'])) {
                                 continue;

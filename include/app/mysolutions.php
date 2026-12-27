@@ -51,7 +51,7 @@
     <h1><?php echo(__("My solutions")); ?></h1>
 </center>
 <?php
-    include_plugins_for("my_solutions");
+    PluginManager::include_plugins_for("my_solutions");
 ?>
 <div class="window">
     <h2 class="window_title"><?php echo(__("My solutions")); ?></h2>

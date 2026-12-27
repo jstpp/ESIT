@@ -78,7 +78,7 @@ if ($maxattempts - $count > 0) {
 				<br />
 				<select class="forminput" name="lang" id="lang" onChange="lchange();" style="float: left; margin-left: 5%;">
 					<option value="cpp">C++ (g++ dla C++20)</option>
-					<option value="python">Python (Python 3.13)</option>
+					<option value="py">Python (Python 3.13)</option>
 					<option value="java">Java (openJDK 25)</option>
                     <option value="rs">Rust</option>
 				</select>
@@ -94,7 +94,7 @@ if ($maxattempts - $count > 0) {
 						editor.session.setMode("ace/mode/c_cpp");
 
 						function lchange(){
-							if(document.getElementById("lang").value === "python")
+							if(document.getElementById("lang").value === "py")
 							{
 								editor.session.setMode("ace/mode/python");
 							} else if(document.getElementById("lang").value === "cpp")

@@ -216,28 +216,30 @@ if ($row['is_in_dlq'] == 1) {
     <br />
     <table class="results">
         <?php
-        foreach ($results as $r) {
-            if ($r['anws_syserror'] != 0) {
-                $rcolor = "#ff00f7";
-            } elseif ($r['anws_correct'] == 0 and $r['anws_resource'] > 0) {
-                $rcolor = "#ffc117";
-            } elseif ($r['anws_wrong'] == 0 and $r['anws_resource'] == 0 and $r['anws_correct'] > 0) {
-                $rcolor = "#00d10a";
-            } elseif ($r['anws_wrong'] > 0 and $r['anws_resource'] == 0 and $r['anws_correct'] == 0) {
-                $rcolor = "#ff3d6e";
-            } else {
-                $rcolor = "#8eed28";
-            }
-            echo('<tr>
+        if ($row['score_percentage'] != -1 && strtotime($row['result_publish_time']) <= strtotime("now")) {
+            foreach ($results as $r) {
+                if ($r['anws_syserror'] != 0) {
+                    $rcolor = "#ff00f7";
+                } elseif ($r['anws_correct'] == 0 and $r['anws_resource'] > 0) {
+                    $rcolor = "#ffc117";
+                } elseif ($r['anws_wrong'] == 0 and $r['anws_resource'] == 0 and $r['anws_correct'] > 0) {
+                    $rcolor = "#00d10a";
+                } elseif ($r['anws_wrong'] > 0 and $r['anws_resource'] == 0 and $r['anws_correct'] == 0) {
+                    $rcolor = "#ff3d6e";
+                } else {
+                    $rcolor = "#8eed28";
+                }
+                echo('<tr>
 				<td><b>' . __("Test") . ' ' . $r['test_id'] . '</b></td>
 				<td><b><i class="fas fa-clock"></i>&nbsp;&nbsp;' . (float)$r['time'] . '/' . $r['max_time'] . 's</b></td>');
-            echo('<td style="background-color: ' . $rcolor . '; color: #313136;">' . __($r['comment']));
-            if (has_permission('main.display.all_results')) {
-                echo(' (' . $r['returncode'] . ')');
-            }
-            echo('</td>
+                            echo('<td style="background-color: ' . $rcolor . '; color: #313136;">' . __($r['comment']));
+                if (has_permission('main.display.all_results')) {
+                    echo(' (' . $r['returncode'] . ')');
+                }
+                            echo('</td>
 				<td style="background-image: linear-gradient(to left,' . $rcolor . ' 0%,transparent 50%);">' . round($r['anws_correct'] / ($r['anws_correct'] + $r['anws_wrong'] + $r['anws_resource'] + $r['anws_syserror']) * 100, 2) . '%</td>
 				</tr>');
+            }
         }
         ?>
     </table>

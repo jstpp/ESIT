@@ -49,34 +49,38 @@ try {
         kick();
     }
 
-    $db_query = $pdo->prepare('SELECT DISTINCT problemset FROM CONTENT WHERE CONTENT_ID=:pid');
-    $db_query->execute(['pid' => $pid]);
-    if (($row = $db_query->fetch()) && !(check_problemset_availability($row['problemset'], $pdo)['is_available'])) {
+    $pdo->beginTransaction();
+
+    if (!ContentAccessHandler::can_submit_solution($pdo, $pid, [2])) {
+        $pdo->rollBack();
         redirect("/app/index.php?p=search&error");
     }
-} catch (Throwable $t) {
-    extended_exception_handler($t);
-    redirect("/app/index.php?p=search&error");
-}
 
-try {
-    $db_query = $pdo->prepare('SELECT * FROM CONTENT_CTF WHERE CONTENT_ID=:pid');
+    $db_query = $pdo->prepare('SELECT * FROM CONTENT_CTF WHERE CONTENT_ID=:pid LOCK IN SHARE MODE');
     $db_query->execute(['pid' => $pid]);
 
-    if (!($ctf_content_info = $db_query->fetch())) {
+    if (!($ctf_content_info = $db_query->fetch()) || !in_array((int)$ctf_content_info['mode'], [2, 3], true)) {
+        $pdo->rollBack();
         redirect("/app/index.php?p=search&error");
     }
-} catch (Throwable $t) {
-    extended_exception_handler($t);
-    redirect("/app/index.php?p=search&error");
-}
 
-try {
+    $db_query = $pdo->prepare('SELECT SESSION_ID FROM CTF_SESSIONS WHERE content_id=:cid AND user_id=:uid AND (end_time > CURRENT_TIMESTAMP() OR end_time=:pending) LIMIT 1');
+    $db_query->execute(['cid' => $pid, 'uid' => $_SESSION['AUTH_ID'], 'pending' => '1900-01-01 10:00:00']);
+    if ($db_query->fetch() !== false) {
+        $pdo->rollBack();
+        redirect("/app/index.php?p=search&error");
+    }
+
     $ctf_session_id = setup_ctf_session($pdo, $pid);
     if ($ctf_session_id === false) {
+        $pdo->rollBack();
         redirect("/app/index.php?p=search&error");
     }
+    $pdo->commit();
 } catch (Throwable $t) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     extended_exception_handler($t);
     redirect("/app/index.php?p=search&error");
 }
@@ -93,8 +97,10 @@ try {
     $myObj->listenerUrl = get_misc_value('general_url');
     $myObj->submission_time = date('Y-m-d H:i:s');
 
-    $data = json_encode($myObj);
-    mqsend($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password, $data); #credentials from app/core.php
+    $data = json_encode($myObj, JSON_THROW_ON_ERROR);
+    if (!mqsend($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password, $data)) {
+        throw new RuntimeException("CTF request publishing failed.");
+    }
 } catch (Throwable $t) {
     extended_exception_handler($t);
     redirect("/app/index.php?p=search&error");

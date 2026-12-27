@@ -3,6 +3,7 @@
 if (!is_logged_in() || !has_permission('main.user_management.modify_user')) {
     kick();
 }
+
 if (!isset($_POST['username'], $_POST['name'], $_POST['surname'], $_POST['mail'], $_POST['password'])) {
     kick();
 }
@@ -28,6 +29,9 @@ if (empty(trim($_POST['name'])) || empty(trim($_POST['surname']))) {
 try {
     $user_id = $_GET['uid'] ?? null;
     if (!$user_id) {
+        kick();
+    }
+    if (get_roles($user_id)[0]['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
         kick();
     }
 

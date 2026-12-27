@@ -1,5 +1,9 @@
 <?php
 
+require_once('modules/composer/vendor/autoload.php');
+use PhpAmqpLib\Connection\AMQPStreamConnection;
+use PhpAmqpLib\Message\AMQPMessage;
+
 if (!is_logged_in()) {
     kick();
 }
@@ -8,10 +12,6 @@ if (!api_rate_limit_tick(1200, 300, "send_solutions")) {
     header('HTTP/1.1 429 Too Many Requests');
     die;
 }
-
-        require_once('modules/composer/vendor/autoload.php');
-        use PhpAmqpLib\Connection\AMQPStreamConnection;
-        use PhpAmqpLib\Message\AMQPMessage;
 
 function savesubmission($submission_id, $content, $submission_lang): bool
 {
@@ -105,12 +105,6 @@ if ((!isset($_POST['lang']) && !$sid) || !is_logged_in()) {
     kick();
 }
 
-        $db_query = $pdo->prepare('SELECT DISTINCT problemset FROM CONTENT WHERE CONTENT_ID=:pid');
-        $db_query->execute(['pid' => $pid]);
-if (($row = $db_query->fetch()) && !(check_problemset_availability($row['problemset'], $pdo)['is_available'])) {
-    redirect("/app/index.php?p=search&error");
-}
-
 try {
     if ($sid && has_permission('main.solutions.exec.recheck')) {
         $db_query = $pdo->prepare('SELECT * FROM SUBMISSIONS WHERE SUBMISSION_ID=:sid');
@@ -163,22 +157,38 @@ if (isset($_GET['mode'])) {
     }
 }
 
+try {
+    $pdo->beginTransaction();
+    if (!ContentAccessHandler::can_submit_solution($pdo, $pid, ($submission_lang === 'sql') ? [8] : [1], $submission_mode)) {
+        $pdo->rollBack();
+        redirect("/app/index.php?p=search&error");
+    }
     $db_query = $pdo->prepare('INSERT INTO SUBMISSIONS (problem_id, problemset_id, user_id, verification_time, score, score_percentage, submission_lang, mode) VALUES (:pid, (SELECT DISTINCT problemset FROM CONTENT WHERE CONTENT_ID=:xpid), :uid, :ver_time, -1, -1, :sub_lang, :mode)');
     $db_query->execute(['pid' => $pid, 'xpid' => $pid, 'uid' => $uid, "ver_time" => "1900-01-01 10:00:00", "sub_lang" => $submission_lang, "mode" => $submission_mode]);
     $submission_id = $pdo->lastInsertId();
-
-    savesubmission($submission_id, $sendtext, $submission_lang);
 
     $tests = array();
 
     $db_query = $pdo->prepare('SELECT * FROM ALG_TEST_LIST WHERE problem_id=:pid');
     $db_query->execute(['pid' => $pid]);
 
-while ($row = $db_query->fetch()) {
-    array_push($tests, $row);
-}
-if (count($tests) < 1) {
-    kick();
+    while ($row = $db_query->fetch()) {
+        array_push($tests, $row);
+    }
+    if (count($tests) < 1) {
+        kick();
+    }
+
+    if (!savesubmission($submission_id, $sendtext, $submission_lang)) {
+        throw new RuntimeException("Saving submission failed.");
+    }
+    $pdo->commit();
+} catch (Throwable $t) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    extended_exception_handler($t);
+    redirect("/app/index.php?p=search&error");
 }
 
 try {
@@ -194,8 +204,10 @@ try {
     $myObj->submission_time = date('Y-m-d H:i:s');
     $myObj->submission_file = base64_encode(StorageHandler::get(zip_submission($submission_id)));
 
-    $data = json_encode($myObj);
-    mqsend($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password, $data); #credentials from app/core.php
+    $data = json_encode($myObj, JSON_THROW_ON_ERROR);
+    if (!mqsend($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password, $data)) {
+        throw new RuntimeException("Submission publishing failed.");
+    }
 
     if ($submission_type == "recheck" && $sid) {
         $db_query = $pdo->prepare('DELETE FROM REEVALUATION_REQUESTS WHERE submission_id=:sid');

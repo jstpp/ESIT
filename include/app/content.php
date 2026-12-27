@@ -31,7 +31,7 @@
         $channelid = $row['cid'];
     }
 
-    if ($isfound != 1 or (strtotime($publishtime) > strtotime("now") and !has_permission('main.display.all_resources')) or (!(check_problemset_availability($problemset, $pdo)['is_available']) and !has_permission('main.display.all_resources'))) {
+    if ($isfound != 1 or (strtotime($publishtime) > strtotime("now") and !has_permission('main.display.all_resources')) or (!(ContentAccessHandler::check_problemset_availability($problemset, $pdo)['is_available']) and !has_permission('main.display.all_resources'))) {
         kick();
     }
     ?>

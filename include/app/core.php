@@ -61,6 +61,8 @@ if ($is_https) {
     ###############################################
 
     include_once(__DIR__ . "/handlers/StorageHandler.php");
+    include_once(__DIR__ . "/handlers/ContentAccessHandler.php");
+    include_once(__DIR__ . "/handlers/PluginManager.php");
 
     ###############################################
     #            database connection              #
@@ -375,63 +377,6 @@ if ($is_https) {
         return $remote_addr;
     }
 
-    function include_plugins_for(
-        string $element,
-        ?string $plugin = null
-    ): bool {
-        if (!isset($element)) {
-            return false;
-        }
-
-        global $pdo;
-        $element = basename($element);
-        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $element)) {
-            return false;
-        }
-
-        $base_dir = realpath(__DIR__ . "/../plugins");
-
-        if (!isset($plugin)) {
-            $db_query = $pdo->prepare('SELECT * FROM MISC WHERE misc_value=1 AND misc_name LIKE "community_plugin_%"');
-            $db_query->execute();
-
-            while ($row = $db_query->fetch()) {
-                $plugin_name = substr($row['misc_name'], 17);
-                if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $plugin_name)) {
-                    continue;
-                }
-                $plugin_path = realpath($base_dir . "/" . $plugin_name . "/include/" . $element . ".php");
-
-                try {
-                    if ($plugin_path && strpos($plugin_path, $base_dir) === 0 && file_exists($plugin_path)) {
-                        include($plugin_path);
-                    }
-                } catch (Throwable $t) {
-                    extended_exception_handler($t);
-                    continue;
-                }
-            }
-        } else {
-            try {
-                if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $plugin)) {
-                    return false;
-                }
-
-                $plugin_path = realpath($base_dir . "/" . $plugin . "/include/" . $element . ".php");
-
-                if ($plugin_path && strpos($plugin_path, $base_dir) === 0 && file_exists($plugin_path)) {
-                    include($plugin_path);
-                } else {
-                    return false;
-                }
-            } catch (Throwable $t) {
-                extended_exception_handler($t);
-                return false;
-            }
-        }
-        return true;
-    }
-
     function load_img_input(
         ?array $img = null,
         ?string $target_root_dir = null
@@ -562,64 +507,6 @@ if ($is_https) {
         ];
 
         return $problem_types[$type] ?? [];
-    }
-
-    function check_problemset_availability(
-        int $set_id,
-        $pdo
-    ): array {
-        $status = array('is_available' => 'false', 'condition_title' => 'Unknown', 'condition_id' => -1);
-        $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
-        $db_query->execute(['sid' => $set_id]);
-        $set = $db_query->fetch();
-
-        if (!$set) {
-            $status['is_available'] = false;
-            return $status;
-        }
-        $condition = json_decode($set['depends_on']);
-        $status['condition_id'] = $condition->id;
-        $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID=:sid');
-        $db_query->execute(['sid' => $condition->id]);
-        if ($row = $db_query->fetch()) {
-            $status['condition_title'] = $row['title'];
-        }
-
-        if (!isset($condition->type) || $condition->type === 'none') {
-            $status['is_available'] = true;
-            return $status;
-        }
-        $required_set_id = $condition->id;
-
-        $db_query = $pdo->prepare('SELECT CONTENT_ID, maxpoints FROM CONTENT WHERE problemset = :pid AND type IN (1, 2, 3, 4, 5, 8)');
-        $db_query->execute(['pid' => $required_set_id]);
-        $problems = $db_query->fetchAll();
-
-        if (empty($problems)) {
-            $status['is_available'] = false;
-            return $status;
-        }
-
-        foreach ($problems as $row) {
-            $cdb_query = $pdo->prepare('SELECT MAX(score) AS maxscore FROM SUBMISSIONS WHERE problem_id = :pid AND user_id = :uid');
-            $cdb_query->execute([
-                'pid' => $row['CONTENT_ID'],
-                'uid' => $_SESSION['AUTH_ID']
-            ]);
-            $ctx = $cdb_query->fetch();
-
-            $maxscore = ($ctx && (int)$ctx['maxscore'] !== -1) ? (float)$ctx['maxscore'] : 0;
-            $maxpoints = (float)$row['maxpoints'];
-
-            $percentage = ($maxpoints > 0) ? ($maxscore / $maxpoints) * 100 : 0;
-
-            if (round($percentage, 0) < 50) {
-                $status['is_available'] = false;
-                return $status;
-            }
-        }
-        $status['is_available'] = true;
-        return $status;
     }
 
     function api_rate_limit_tick(
@@ -773,7 +660,7 @@ if ($is_https) {
     #       just another extension point          #
     ###############################################
 
-    include_plugins_for("core");
+    PluginManager::include_plugins_for("core");
 
 
     ###############################################
@@ -794,7 +681,6 @@ if ($is_https) {
     include(__DIR__ . "/../diagnostics/error_handler.php");
 
     if (is_logged_in() and has_permission('main.admin.plugins.%')) {
-        include_once(__DIR__ . "/plugins/plugin_manager.php");
         $plugin_manager = new PluginManager($pdo);
     }
 

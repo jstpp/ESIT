@@ -4,7 +4,7 @@
 Extension points are fragments of application that can be used by plugins to serve content. To use extension point in Your plugin create `<extension_point_name>.php` file inside `include` directory of Your plugin's directory. For instance: /include/plugins/`ESITGamificationPlugin/include/settings_configuration.php` is a extension point for plugin's settings in configuration page (`/app/index.php?p=admin`).
 
 ### How does extension point is triggered?
-Check out `include_plugins_for()` function in [core](../core.php) file.
+Check out `PluginManager::include_plugins_for()` function in [PluginManager](../handlers/PluginManager.php) file.
 
 ### List of currently available extension points
 | Extension point name | Destination | Description |

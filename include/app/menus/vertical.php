@@ -97,7 +97,7 @@
     if (has_permission('main.display.admin.logs')) {
         echo('<a href="?p=logs" id="logs"><i class=\'fas fas fa-stream\'></i>&emsp;' . __("Logs") . '</a>');
     }
-        include_plugins_for("vertical_menu_administration");
+        PluginManager::include_plugins_for("vertical_menu_administration");
     ?>
     <p class="category_title"><?php echo(__("Content")); ?></p>
     <a href="?p=search" id="search"><i class='fas fa-search'></i>&emsp;<?php echo(__("Discover")); ?></a>
@@ -108,7 +108,7 @@
     ?>
     <a href="?p=mysolutions" id="mysolutions"><i class='fas fa-paper-plane'></i>&emsp;<?php echo(__("My solutions")); ?></a>
     <?php
-        include_plugins_for("vertical_menu_problemsets");
+        PluginManager::include_plugins_for("vertical_menu_problemsets");
     ?>
     <?php
     if (has_permission('main.display.channels.creatorcenter')) {
@@ -117,7 +117,7 @@
     ?>
 
     <?php
-        include_plugins_for("vertical_menu");
+        PluginManager::include_plugins_for("vertical_menu");
     ?>
 
     <div class="i18n_select">

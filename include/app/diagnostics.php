@@ -304,7 +304,7 @@
     <br />
 </div>
 <?php
-    include_plugins_for("diagnostics");
+    PluginManager::include_plugins_for("diagnostics");
 ?>
 <br />
 <br />

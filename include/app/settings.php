@@ -209,7 +209,7 @@
     <br />
 </div>
 <?php
-    include_plugins_for("users_settings_personalization");
+    PluginManager::include_plugins_for("users_settings_personalization");
 ?>
 <br />
 <br />
