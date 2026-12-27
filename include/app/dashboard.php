@@ -530,7 +530,7 @@
     </div>
     <div id="proposed_channels" role="group" style="min-width: 27.5%; max-width: 30%; margin-left: 0; margin-right: 1%; display: flex; flex-direction: column; align-items: stretch;">
         <?php
-            PluginManager::include_plugins_for("dashboard_side_panel");
+            PluginManager::includePluginsFor("dashboard_side_panel");
         ?>
         <h3 class="window_title"><i class='fas fa-lightbulb'></i>&emsp;<?php echo(__("You might also like")); ?></h3>
         <div id="dashboard_propositions_bar">

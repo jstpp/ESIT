@@ -39,7 +39,7 @@ if (isset($_GET['category'])) {
             $db_query->execute(['value' => json_encode($allowed_address_array)]);
         }
 
-        if ($plugin_manager->validate_plugins()) {
+        if ($plugin_manager->validatePlugins()) {
             redirect("index.php?p=admin");
         }
         redirect("index.php?p=admin&error");

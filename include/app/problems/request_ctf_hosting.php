@@ -51,7 +51,7 @@ try {
 
     $pdo->beginTransaction();
 
-    if (!ContentAccessHandler::can_submit_solution($pdo, $pid, [2])) {
+    if (!ContentAccessHandler::canSubmitSolution($pdo, $pid, [2])) {
         $pdo->rollBack();
         redirect("/app/index.php?p=search&error");
     }

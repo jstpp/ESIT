@@ -7,7 +7,7 @@ if (!is_logged_in() || !isset($_POST['ctf_flag']) || !$id) {
 
 try {
     $pdo->beginTransaction();
-    if (!ContentAccessHandler::can_submit_solution($pdo, $id, [2])) {
+    if (!ContentAccessHandler::canSubmitSolution($pdo, $id, [2])) {
         $pdo->rollBack();
         redirect("index.php?error");
     }

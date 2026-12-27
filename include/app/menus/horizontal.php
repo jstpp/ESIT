@@ -37,6 +37,6 @@
     if (boolval(get_misc_value('plugin_portal'))) {
         echo('<a href="../index.php"><i class=\'fa fa-bookmark\'></i>&emsp;' . __('Portal') . '</a>');
     }
-        PluginManager::include_plugins_for("horizontal_menu");
+        PluginManager::includePluginsFor("horizontal_menu");
     ?>
 </div>

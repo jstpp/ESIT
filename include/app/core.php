@@ -57,9 +57,10 @@ if ($is_https) {
     );
 
     ###############################################
-    #             include handlers                #
+    #       include handlers & interfaces         #
     ###############################################
 
+    include_once(__DIR__ . "/interfaces/PluginInterface.php");
     include_once(__DIR__ . "/handlers/StorageHandler.php");
     include_once(__DIR__ . "/handlers/ContentAccessHandler.php");
     include_once(__DIR__ . "/handlers/PluginManager.php");
@@ -660,7 +661,7 @@ if ($is_https) {
     #       just another extension point          #
     ###############################################
 
-    PluginManager::include_plugins_for("core");
+    PluginManager::includePluginsFor("core");
 
 
     ###############################################

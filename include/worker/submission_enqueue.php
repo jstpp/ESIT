@@ -159,7 +159,7 @@ if (isset($_GET['mode'])) {
 
 try {
     $pdo->beginTransaction();
-    if (!ContentAccessHandler::can_submit_solution($pdo, $pid, ($submission_lang === 'sql') ? [8] : [1], $submission_mode)) {
+    if (!ContentAccessHandler::canSubmitSolution($pdo, $pid, ($submission_lang === 'sql') ? [8] : [1], $submission_mode)) {
         $pdo->rollBack();
         redirect("/app/index.php?p=search&error");
     }

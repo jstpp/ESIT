@@ -966,7 +966,7 @@
 					<label for="community_plugin_' . htmlentities($plugin) . '">&emsp;' . __("Community plugin") . ': <b>' . htmlentities($plugin) . '</b></label>
 					');
             if (boolval(get_misc_value('community_plugin_' . htmlentities($plugin)))) {
-                if (!PluginManager::include_plugins_for("settings_configuration", $plugin)) {
+                if (!PluginManager::includePluginsFor("settings_configuration", $plugin)) {
                     echo("&emsp;<small>" . __("Plugin loading unsuccessful") . ".</small>");
                 }
             } else {

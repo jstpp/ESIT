@@ -7,7 +7,7 @@ if (!is_logged_in() || !$id) {
 
 try {
     $pdo->beginTransaction();
-    if (!ContentAccessHandler::can_submit_solution($pdo, $id, [3, 4])) {
+    if (!ContentAccessHandler::canSubmitSolution($pdo, $id, [3, 4])) {
         $pdo->rollBack();
         redirect("index.php?error");
     }

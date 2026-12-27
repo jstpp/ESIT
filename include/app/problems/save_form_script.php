@@ -13,7 +13,7 @@ if (!is_logged_in() || !isset($_POST['fareahidden']) || !$id) {
 
 try {
     $pdo->beginTransaction();
-    if (!ContentAccessHandler::can_submit_solution($pdo, $id, [5])) {
+    if (!ContentAccessHandler::canSubmitSolution($pdo, $id, [5])) {
         $pdo->rollBack();
         redirect("index.php?error");
     }

@@ -11,7 +11,7 @@ class PluginManager
     }
 
 
-    public static function include_plugins_for(
+    public static function includePluginsFor(
         string $element,
         ?string $plugin = null
     ): bool {
@@ -68,7 +68,7 @@ class PluginManager
         }
     }
 
-    private function sanitize_plugin_name($pluginName): string
+    private function sanitizePluginName($pluginName): string
     {
         $pluginName = preg_replace('/[^a-zA-Z0-9_-]/', '', $pluginName);
         if (!empty($pluginName)) {
@@ -78,7 +78,7 @@ class PluginManager
     }
 
 
-    public function validate_plugins(): bool
+    public function validatePlugins(): bool
     {
         try {
             $db_query = $this->pdo->prepare('SELECT misc_name FROM MISC WHERE misc_name LIKE "community_plugin_%"');
@@ -154,7 +154,7 @@ class PluginManager
         }
 
         try {
-            $clean_name = $this->sanitize_plugin_name($plugin_name);
+            $clean_name = $this->sanitizePluginName($plugin_name);
         } catch (Throwable $t) {
             extended_exception_handler($t);
             return false;
@@ -191,7 +191,7 @@ class PluginManager
             }
 
             try {
-                $clean_name = $this->sanitize_plugin_name($plugin_name);
+                $clean_name = $this->sanitizePluginName($plugin_name);
             } catch (Throwable $t) {
                 extended_exception_handler($t);
                 return false;
@@ -219,10 +219,4 @@ class PluginManager
             return false;
         }
     }
-}
-
-interface PluginInterface
-{
-    public function install(PDO $pdo): bool;
-    public function uninstall(PDO $pdo): bool;
 }

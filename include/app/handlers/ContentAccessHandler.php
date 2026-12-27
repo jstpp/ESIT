@@ -2,7 +2,7 @@
 
 final class ContentAccessHandler
 {
-    public static function check_problemset_availability(
+    public static function checkProblemsetAvailability(
         int $set_id,
         PDO $pdo
     ): array {
@@ -66,7 +66,7 @@ final class ContentAccessHandler
         return $status;
     }
 
-    public static function can_submit_solution(
+    public static function canSubmitSolution(
         PDO $pdo,
         int $pid,
         array $types,
@@ -118,7 +118,7 @@ final class ContentAccessHandler
                     return false;
                 }
             }
-            if (self::check_problemset_availability((int)$row['problemset'], $pdo)['is_available'] !== true) {
+            if (self::checkProblemsetAvailability((int)$row['problemset'], $pdo)['is_available'] !== true) {
                 return false;
             }
         }
