@@ -40,6 +40,12 @@ if ($row = $db_query->fetch()) {
         $db_query = $pdo->prepare('UPDATE USERS SET lastlogin=:lastlogin WHERE USER_ID=:uid');
         $db_query->execute(['lastlogin' => date('Y/m/d H:i:s'), 'uid' => $_SESSION['AUTH_ID']]);
 
+        $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS_MEMBERS INNER JOIN ORGANIZATIONS ON ORGANIZATIONS_MEMBERS.org_id=ORGANIZATIONS.ORG_ID WHERE user_id=:uid');
+        $db_query->execute(['uid' => $_SESSION['AUTH_ID']]);
+        if ($org = $db_query->fetch()) {
+            $_SESSION['AUTH_ORG'] = $org;
+        }
+
         if ($_SESSION['AUTH_2FA_VALID']) {
             redirect('../app');
         } else {

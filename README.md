@@ -100,7 +100,7 @@ Check the ESIT custom configuration options [here](setup/README.md). After succe
 ### Contribute
 Would you like to contribute? Check out [contributing guidelines](CONTRIBUTING.md). Moreover, here is a roadmap indicating goals to be achieved in the future:
 
-- [ ] Roles customizable with GUI
+- [X] Roles customizable with GUI
 - [ ] Customizable portal templates
 - [ ] Distributed workers network
 - [ ] Automatic verification of content creators

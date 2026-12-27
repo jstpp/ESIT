@@ -33,6 +33,7 @@ if (!is_logged_in()) {
         'dbtresult'     => ['permission' => 'main.display.dbtresult.user', 'path' => 'results/dbtresult.php'],
         'content'       => ['permission' => 'main.display.content', 'path' => 'content.php', 'required' => ['id']],
         'channel'       => ['permission' => 'main.display.channel', 'path' => 'channel.php'],
+        'organization'  => ['permission' => 'main.display.organization', 'path' => 'organization.php'],
         'addpost'       => ['permission' => 'main.display.portal.addpost', 'path' => 'portal/addpost.php'],
         'modifypost'    => ['permission' => 'main.display.portal.modifypost', 'path' => 'portal/modifypost.php'],
         'addproblem'    => ['permission' => 'main.display.channels.addproblem', 'path' => 'add_problem.php'],
@@ -208,7 +209,6 @@ if (!is_logged_in()) {
                 padding: 0.5vmax;
                 margin-top: 0.5vmax;
                 border-radius: 0.5vmax;
-                /*margin-right: 5%;*/
             }
 
             .data-invalid {

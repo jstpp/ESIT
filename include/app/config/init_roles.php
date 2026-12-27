@@ -50,6 +50,9 @@ function load_initial_roles($pdo, $roles_set = null): bool
                 'main.display.dbtresult.user',
                 'main.display.content',
                 'main.display.channel',
+                'main.display.organization',
+                'main.organizations.join',
+                'main.organizations.submit_form',
                 'main.social.star_content',
                 'main.social.follow_channel',
                 'main.solutions.request_recheck'

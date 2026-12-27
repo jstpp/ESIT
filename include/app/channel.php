@@ -81,21 +81,6 @@ if ($row = $db_query->fetch()) {
         padding: 1% 1%;
     }
 
-    .button {
-        padding: 1vw 1vw;
-        float: right;
-
-        background-color: var(--highlight-color);
-        color: white;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: 0.2s;
-        text-decoration: none;
-    }
-    .button:hover {
-        background-color: #6ed4ff;
-    }
-
     #channel_content {
         position: relative;
         padding-left: 2vmax;
@@ -315,7 +300,7 @@ if (has_permission('main.channels.create_problemset')) {
     <div class="window" style="margin-right: 0; min-width: 50%;">
         <h2 class="window_title" style="float: left;"><i class='fas fa-eye'></i>&nbsp;&nbsp;<?php echo(__("Available for You")); ?></h2>
         <?php if (has_permission('main.channels.create_problemset')) {
-            echo('<a onClick="document.getElementById(\'new_block_dialog\').style.display = \'flex\';" class="forminput" style="float: right; margin-right: 5%; margin-top: 2.5%;">' . __("Add block") . '</a>');
+            echo('<a onClick="document.getElementById(\'new_block_dialog\').style.display = \'flex\';" class="button" style="float: right; margin-right: 5%; margin-top: 2.5%;">' . __("Add block") . '</a>');
         } ?>
         <div id="channel_content">
             <?php

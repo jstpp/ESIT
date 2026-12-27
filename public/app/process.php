@@ -48,7 +48,13 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'star_content'              => ['mode' => 'interactive', 'permission' => 'main.social.star_content', 'path' => 'app/problems/star_content.php', 'required' => ['id'], 'csrf_token_required' => true],
         'problem_recheck'           => ['mode' => 'interactive', 'permission' => 'main.solutions.exec.recheck', 'path' => 'worker/submission_enqueue.php', 'required' => ['sid'], 'csrf_token_required' => true],
         'request_recheck'           => ['mode' => 'interactive', 'permission' => 'main.solutions.request_recheck', 'path' => 'app/problems/request_reevaluation.php', 'required' => ['sid'], 'csrf_token_required' => true],
-        'search'                    => ['mode' => 'non-interactive', 'permission' => 'main.channels.search', 'path' => 'app/content/search.php', 'required' => ['key'], 'csrf_token_required' => false]
+        'search'                    => ['mode' => 'non-interactive', 'permission' => 'main.channels.search', 'path' => 'app/content/search.php', 'required' => ['key'], 'csrf_token_required' => false],
+        'submit_org_form'           => ['mode' => 'interactive', 'permission' => 'main.organizations.submit_form', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
+        'join_organization'         => ['mode' => 'interactive', 'permission' => 'main.organizations.join', 'path' => 'app/organizations/check_invitation.php', 'csrf_token_required' => false],
+        'generate_invitation'       => ['mode' => 'interactive', 'permission' => 'main.organizations.invite', 'path' => 'app/organizations/generate_invitation.php', 'csrf_token_required' => true],
+        'create_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.create', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
+        'modify_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.modify', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
+        'delete_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.delete', 'path' => 'app/organizations/delete_organization.php', 'csrf_token_required' => true]
     ];
 
     $current_r = $_GET['r'] ?? 'none';

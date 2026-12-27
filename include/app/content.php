@@ -17,24 +17,24 @@
         WHERE CONTENT.CONTENT_ID=:pid');
     $db_query->execute(['pid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
     $isfound = 0;
-while ($row = $db_query->fetch()) {
-    $isfound++;
-    $problemtitle = htmlentities($row['title']);
-    $problemid = $row['id'];
-    $publishtime = $row['publish_time'];
-    $problemauthor = htmlentities($row['authorname']) . " " . htmlentities($row['authorsurname']);
-    $maxattempts = $row['maxattempts'];
-    $maxpoints = $row['maxpoints'];
-    $problemtype = $row['type'];
-    $problemset = $row['problemset'];
-    $problemstars = $row['stars'];
-    $channelid = $row['cid'];
-}
+    while ($row = $db_query->fetch()) {
+        $isfound++;
+        $problemtitle = htmlentities($row['title']);
+        $problemid = $row['id'];
+        $publishtime = $row['publish_time'];
+        $problemauthor = htmlentities($row['authorname']) . " " . htmlentities($row['authorsurname']);
+        $maxattempts = $row['maxattempts'];
+        $maxpoints = $row['maxpoints'];
+        $problemtype = $row['type'];
+        $problemset = $row['problemset'];
+        $problemstars = $row['stars'];
+        $channelid = $row['cid'];
+    }
 
-if ($isfound != 1 or (strtotime($publishtime) > strtotime("now") and !has_permission('main.display.all_resources')) or (!(check_problemset_availability($problemset, $pdo)['is_available']) and !has_permission('main.display.all_resources'))) {
-    kick();
-}
-?>
+    if ($isfound != 1 or (strtotime($publishtime) > strtotime("now") and !has_permission('main.display.all_resources')) or (!(check_problemset_availability($problemset, $pdo)['is_available']) and !has_permission('main.display.all_resources'))) {
+        kick();
+    }
+    ?>
 
 <style>
     .star_box {

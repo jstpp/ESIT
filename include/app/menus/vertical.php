@@ -112,7 +112,7 @@
     ?>
     <?php
     if (has_permission('main.display.channels.creatorcenter')) {
-        echo('<a href="?p=creatorcenter" id="creatorcenter"><i class=\'fas fa-coffee\'></i>&emsp;' . __("Creator center") . '</a>');
+        echo('<a href="?p=creatorcenter" id="creatorcenter"><i class=\'fas fa-coffee\'></i>&emsp;' . __("Content creators") . '</a>');
     }
     ?>
 

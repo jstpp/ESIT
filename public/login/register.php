@@ -263,10 +263,6 @@ if (isset($_SESSION['AUTH_ID'])) {
                                 <legend>&nbsp;<?php echo(__('Surname')); ?>:&nbsp;</legend>
                                 <input type="text" name="surname" onChange="validate_data();" />
                             </fieldset>
-                            <fieldset class="registration_input" id="r_i_org" >
-                                <legend>&nbsp;<?php echo(__('Organization')); ?>:&nbsp;</legend>
-                                <input type="text" name="org" onChange="validate_data();" />
-                            </fieldset>
                             <fieldset class="registration_input" id="r_i_username" style="margin-top: 4vmax;">
                                 <legend>&nbsp;<?php echo(__('Username')); ?>:&nbsp;</legend>
                                 <input type="text" name="username" onChange="validate_data();" />
@@ -311,7 +307,7 @@ if (isset($_SESSION['AUTH_ID'])) {
                                 <p class="data-invalid" id="c_11"><?php echo(__('...must have a valid format')); ?></p>
                                 <p class="data-invalid" id="c_8"><?php echo(__('...must be unique')); ?></p>
 
-                                <b><?php echo(__('Name of the organization you belong to')); ?>...</b>
+                                <b><?php echo(__('Your name and surname')); ?>...</b>
                                 <p class="data-invalid" id="c_9"><?php echo(__('...must be provided by you')); ?></p>
                                 <script>
                                     let e = 0;
@@ -434,7 +430,7 @@ if (isset($_SESSION['AUTH_ID'])) {
                                             document.getElementById('c_8').classList.remove("data-valid");
                                         }
 
-                                        if(document.querySelector('input[name="name"]').value.length>1 && document.querySelector('input[name="surname"]').value.length>1 && document.querySelector('input[name="org"]').value.length>3)
+                                        if(document.querySelector('input[name="name"]').value.length>1 && document.querySelector('input[name="surname"]').value.length>1)
                                         {
                                             e++;
                                             document.getElementById('c_9').classList.add("data-valid");

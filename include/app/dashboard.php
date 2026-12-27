@@ -184,6 +184,20 @@
     #search_box_result_container a:hover {
         background-color: var(--container-bg);
     }
+    .organization_window {
+        display: flex;
+        align-items: center;
+    }
+    .organization_window a {
+        color: var(--highlight-color);
+        background-color: white;
+        padding: 0.7vmax;
+        border-radius: 0.5vmax;
+        transition: 0.3s;
+    }
+    .organization_window a:hover {
+        opacity: 0.8;
+    }
 
 </style>
 <script src="/include/js/chart.js/chart.js"></script>
@@ -281,6 +295,23 @@
 </div>
 <div style="display: flex;">
     <div id="dashboard_main" role="group" style="min-width: 72%; display: flex; flex-direction: column; align-items: stretch;">
+        <div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%);">
+            <?php
+                $org_window_header = !isset($_SESSION['AUTH_ORG']) ? __("Find or create an organization to publish own content!") : htmlentities($_SESSION['AUTH_ORG']['organization_name']);
+            ?>
+            <p style="margin: 0; padding: 1vmax; flex: 10;"><b><?= $org_window_header ?></b></p>
+            <?php
+            if (isset($_SESSION['AUTH_ORG'])) {
+                ?>
+                <a href="index.php?p=organization" style="margin-right: 0.5vmax;"><?= __("My organization") ?></a>
+                <?php
+            } else {
+                ?>
+                <a href="index.php?p=organization" style="margin-right: 0.5vmax;"><?= __("Join/create an organization") ?></a>
+                <?php
+            }
+            ?>
+        </div>
         <div class="window">
             <h3 class="window_title"><i class="fa fa-area-chart"></i>&nbsp;&nbsp;<?php echo(__("My progress")); ?></h3>
             <script>
@@ -356,7 +387,7 @@
                 });
             </script>
         </div>
-        <div class="window">
+        <div class="window" id="dashboard_solutions">
             <h3 class="window_title"><i class="fa fa-flask"></i>&nbsp;&nbsp;<?php echo(__("My last solutions")); ?></h3>
             <div id="results">
                 <?php
@@ -462,13 +493,14 @@
 
                 if ($isfound == 0) {
                     echo("<center>" . __("There's nothing here yet!") . "</center>");
+                    echo("<script>document.getElementById('dashboard_solutions').style.display = 'none'; </script>");
                 }
                 ?>
             </div>
             <br />
             <br />
         </div>
-        <div class="window" style="flex: 1;">
+        <div class="window" id="dashboard_news" style="flex: 1;">
             <h3 class="window_title"><i class="fa fa-bullhorn"></i>&nbsp;&nbsp;<?php echo(__("News")); ?></h3>
             <?php
                 $db_query = $pdo->prepare('SELECT * FROM ARTICLES WHERE contentset_pos=0 ORDER BY id DESC LIMIT 3');
@@ -490,6 +522,7 @@
             }
             if ($news_count == 0) {
                 echo("<center>" . __("There's nothing here yet!") . "</center><br />");
+                echo("<script>document.getElementById('dashboard_news').style.display = 'none'; </script>");
             }
             ?>
             <br />

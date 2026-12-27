@@ -99,7 +99,7 @@
                 $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'uid' => $_SESSION['AUTH_ID']]);
 
                 $row = $db_query->fetch() ?? false;
-                if ($row && $row['remaining_time']>0) {
+                if ($row && $row['remaining_time'] > 0) {
                     echo('<br /><div id="active_ctf_container" data-start="' . strtotime($row['start_time'] . ' UTC') . '" data-end="' . strtotime($row['end_time'] . ' UTC') . '">
                             <a class="forminput_a" href="' . $row['access_url'] . '" target="_blank">Enter the sandbox</a>
                             <br /><br /><br />
@@ -108,7 +108,7 @@
                             </div>
                             <p>' . __("Time remaining") . ': <span id="active_ctf_container_timer"></span></p>
                         </div>');
-                } else if ($row!=null && $row['end_time'] == "1900-01-01 10:00:00") {
+                } elseif ($row != null && $row['end_time'] == "1900-01-01 10:00:00") {
                     echo('Loading...');
                 } else {
                     echo('<form id="host_sandbox_form" method="POST" action="process.php?r=request_ctf_hosting&pid=' . filter_var($problemid, FILTER_VALIDATE_INT) . '"><input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" /></form><a class="forminput_a" onClick="document.getElementById(\'host_sandbox_form\').submit();">' . __("Start sandbox") . '</a>');

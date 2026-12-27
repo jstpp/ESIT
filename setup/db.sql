@@ -273,9 +273,55 @@ CREATE TABLE `USERS` (
   `lastlogin` datetime NOT NULL DEFAULT current_timestamp(),
   `name` varchar(255) NOT NULL,
   `surname` varchar(320) NOT NULL,
-  `organization` text NOT NULL,
   `2fa_secret` varchar(255) NOT NULL DEFAULT ('-'),
   `settings` text NOT NULL DEFAULT ('{"code_editor_theme":"dracula.css","dark_mode":"1"}')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ORGANIZATIONS`
+--
+
+CREATE TABLE `ORGANIZATIONS` (
+  `ORG_ID` int(11) NOT NULL,
+  `organization_name` varchar(255) NOT NULL,
+  `organization_description` text NOT NULL,
+  `organization_socialmedia` text NOT NULL DEFAULT ('{}'),
+  `organization_verified` boolean NOT NULL DEFAULT 0,
+  `organization_mail` varchar(320) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ORGANIZATIONS_MEMBERS`
+--
+
+CREATE TABLE `ORGANIZATIONS_MEMBERS` (
+  `MEMBERSHIP_ID` int(11) NOT NULL,
+  `org_id` int(11) NOT NULL,
+  `user_id` char(36) NOT NULL,
+  `role` varchar(255) NOT NULL DEFAULT ('member')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ORGANIZATIONS_INVITATIONS`
+--
+
+CREATE TABLE `ORGANIZATIONS_INVITATIONS` (
+  `INVITATION_ID` int(11) NOT NULL,
+  `org_id` int(11) NOT NULL,
+  `url` text NOT NULL,
+  `key` text NOT NULL,
+  `expires_after_n_secs` int(11) NOT NULL DEFAULT 3600,
+  `expires_after_n_usages` int(11) NOT NULL DEFAULT 1,
+  `usages` int(11) NOT NULL DEFAULT 0,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -511,6 +557,27 @@ ALTER TABLE `USERS`
   ADD PRIMARY KEY (`USER_ID`);
 
 --
+-- Indexes for table `ORGANIZATIONS`
+--
+ALTER TABLE `ORGANIZATIONS`
+  ADD PRIMARY KEY (`ORG_ID`);
+
+--
+-- Indexes for table `ORGANIZATIONS_MEMBERS`
+--
+ALTER TABLE `ORGANIZATIONS_MEMBERS`
+  ADD PRIMARY KEY (`MEMBERSHIP_ID`),
+  ADD KEY `org_id` (`org_id`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `ORGANIZATIONS_INVITATIONS`
+--
+ALTER TABLE `ORGANIZATIONS_INVITATIONS`
+  ADD PRIMARY KEY (`INVITATION_ID`),
+  ADD KEY `org_id` (`org_id`);
+
+--
 -- Indexes for table `ROLES`
 --
 ALTER TABLE `ROLES`
@@ -668,6 +735,24 @@ ALTER TABLE `USERS`
   MODIFY `USER_ID` char(36) NOT NULL DEFAULT (UUID());
 
 --
+-- AUTO_INCREMENT for table `ORGANIZATIONS`
+--
+ALTER TABLE `ORGANIZATIONS`
+  MODIFY `ORG_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `ORGANIZATIONS_MEMBERS`
+--
+ALTER TABLE `ORGANIZATIONS_MEMBERS`
+  MODIFY `MEMBERSHIP_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `ORGANIZATIONS_INVITATIONS`
+--
+ALTER TABLE `ORGANIZATIONS_INVITATIONS`
+  MODIFY `INVITATION_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `ROLES`
 --
 ALTER TABLE `ROLES`
@@ -778,6 +863,20 @@ ALTER TABLE `PROBLEMSETS`
 ALTER TABLE `RESULTS`
   ADD CONSTRAINT `result_submission_id` FOREIGN KEY (`submission_id`) REFERENCES `SUBMISSIONS` (`SUBMISSION_ID`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `unique_tests` UNIQUE (`submission_id`, `test_id`);
+
+--
+-- Constraints for table `ORGANIZATIONS_MEMBERS`
+--
+ALTER TABLE `ORGANIZATIONS_MEMBERS`
+  ADD CONSTRAINT `org_mem_org_id` FOREIGN KEY (`org_id`) REFERENCES `ORGANIZATIONS` (`ORG_ID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `org_mem_user_id` FOREIGN KEY (`user_id`) REFERENCES `USERS` (`USER_ID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `one_membership_per_user` UNIQUE (`user_id`);
+
+--
+-- Constraints for table `ORGANIZATIONS_INVITATIONS`
+--
+ALTER TABLE `ORGANIZATIONS_INVITATIONS`
+  ADD CONSTRAINT `org_inv_org_id` FOREIGN KEY (`org_id`) REFERENCES `ORGANIZATIONS` (`ORG_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `SUBMISSIONS`

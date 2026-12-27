@@ -1,3 +1,10 @@
+<?php
+    require_once('modules/composer/vendor/autoload.php');
+    $purifier_config = HTMLPurifier_Config::createDefault();
+    $purifier_config->set('Cache.DefinitionImpl', null);
+    $purifier = new HTMLPurifier($purifier_config);
+?>
+
 <style>
     .window #results {
         width: 90%;
@@ -210,7 +217,20 @@
         grid-template-columns: 1fr 100px 100px minmax(1vmax, 0.15fr);
         align-items: center;
     }
-    #role_dialog {
+    .org_row {
+        display: grid;
+        grid-template-columns: 1fr 15vw 15vw 8vw 8vw 8vw;
+        min-height: 5vmax;
+        align-items: center;
+    }
+    .users_row {
+        display: grid;
+        gap: 3vmax;
+        grid-template-columns: 0.5fr 1fr 1fr 0.75fr 9vmax;
+        min-height: 5vmax;
+        align-items: center;
+    }
+    #role_dialog, #org_dialog, #invitation_dialog, #active_invitations_dialog {
         background-color: var(--container-bg);
         color: var(--text);
         border: none;
@@ -221,7 +241,7 @@
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
     }
 
-    #role_dialog::backdrop {
+    #role_dialog::backdrop, #org_dialog::backdrop, #invitation_dialog::backdrop, #active_invitations_dialog::backdrop {
         background-color: rgba(0, 0, 0, 0.6);
         backdrop-filter: blur(3px);
     }
@@ -298,11 +318,298 @@
         border-color: var(--highlight-color);
         color: var(--highlight-color);
     }
+
+    .user_role_picker {
+        max-height: 9vmax;
+        overflow-y: auto;
+        border-radius: 0.5vmax;
+        background-color: var(--container-hover-bg-textbox);
+    }
+
+    .invitation_item {
+        background-color: var(--container-hover-bg);
+        padding: 1vmax;
+        border-radius: 0.5vmax;
+        margin-bottom: 0.5vmax;
+    }
+
+    .invitation_item input {
+        width: 95%;
+    }
 </style>
 
 <center>
     <h1><?php echo(__("Configuration panel")); ?></h1>
 </center>
+<dialog id="org_dialog" style="width: 60%;">
+    <h2>Create organization</h2>
+    <form id="org_form" action="process.php?r=create_organization" method="POST">
+        <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
+        <input type="hidden" name="oid">
+        <label><?php echo(__("Organization name")); ?></label>
+        <input type="text" name="organization_name" class="forminput" placeholder="Organization name" style="width: 95%;"/><br /><br />
+        <label><?php echo(__("Organization description")); ?></label>
+        <textarea type="text" name="description" class="forminput" placeholder="Organization description" style="width: 95%;"></textarea><br /><br />
+        <label><?php echo(__("Organization mail")); ?></label>
+        <input type="text" name="organization_mail" class="forminput" placeholder="Organization mail" style="width: 95%;"/><br /><br />
+        <label><?php echo(__("Organization social media/website")); ?></label>
+        <input type="text" name="organization_url" class="forminput" placeholder="Organization social media/website" style="width: 95%;"/><br /><br />
+        <br style="clear: both" />
+        <br />
+        <br />
+        <div style="position: absolute; bottom: 3vmax; right: 2.5%; width: 100%;">
+            <button type="submit" class="button" style="border: none; font: inherit; margin-right: 7.5%;"><?= __("Save organization") ?></button>
+            <a class="button" onclick="document.getElementById('org_dialog').close();" style="margin-right: 0.5vmax;"><?= __("Cancel") ?></a>
+            <button type="submit" class="button_red" id="org_delete_button" form="org_delete_form" style="margin-right: 0.5vmax;"><?= __("Remove organization") ?></button>
+        </div>
+    </form>
+    <form id="org_delete_form" method="POST" action="process.php?r=delete_organization">
+        <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
+        <input type="hidden" name="oid">
+    </form>
+    <script>
+        function open_org_dialog(button = null) {
+            const dialog = document.getElementById('org_dialog');
+            const form = document.getElementById('org_form');
+            const del_button = document.getElementById('org_delete_button');
+            const del_form = document.getElementById('org_delete_form');
+
+            const org = button ? JSON.parse(button.dataset.org) : null;
+
+            form.action = org
+                ? 'process.php?r=modify_organization'
+                : 'process.php?r=create_organization';
+
+            form.reset();
+
+            form.elements.oid.value = org?.org_id ?? '';
+            form.elements.organization_name.value = org?.organization_name ?? '';
+            form.elements.description.value = org?.description ?? '';
+            form.elements.organization_mail.value = org?.organization_mail ?? '';
+            form.elements.organization_url.value = org?.organization_url ?? '';
+
+            del_button.style.display = org && del_form ? 'block' : 'none';
+
+            if (del_form) {
+                del_form.elements.oid.value = org?.org_id ?? '';
+            }
+
+            dialog.querySelector('h2').textContent =
+                org ? 'Edit organization' : 'Create organization';
+
+            dialog.showModal();
+        }
+    </script>
+</dialog>
+<dialog id="active_invitations_dialog">
+    <h2><?= __("Active invitations") ?></h2>
+
+    <p id="no_invitations" hidden><?= __("No active invitations.") ?></p>
+
+    <?php
+        $db_query = $pdo->query('
+            SELECT *,
+                TIMESTAMPADD(SECOND, expires_after_n_secs, created_at) AS expires_at,
+                expires_after_n_usages - usages AS uses_left
+            FROM ORGANIZATIONS_INVITATIONS
+            WHERE TIMESTAMPADD(SECOND, expires_after_n_secs, created_at) > CURRENT_TIMESTAMP
+            AND usages < expires_after_n_usages
+            ORDER BY expires_at
+        ');
+
+        while ($invitation = $db_query->fetch()) {
+            ?>
+        <div class="invitation_item" data-oid="<?= (int) $invitation['org_id'] ?>" hidden>
+            <input type="text" class="forminput" value="<?= htmlentities($invitation['url']) ?>" onclick="this.select();" readonly>
+            <br />
+            <small>
+                <?= __("Expires") ?>:
+                <?= htmlentities($invitation['expires_at']) ?>
+                &emsp;
+                <?= __("Remaining uses") ?>:
+                <?= (int) $invitation['uses_left'] ?>
+            </small>
+        </div>
+        <?php } ?>
+
+    <a class="button" onclick="document.getElementById('active_invitations_dialog').close();"><?= __("Close") ?></a>
+    <script>
+        function open_active_invitations_dialog(oid) {
+            const dialog = document.getElementById('active_invitations_dialog');
+            let found = false;
+
+            dialog.querySelectorAll('.invitation_item').forEach(item => {
+                item.hidden = item.dataset.oid !== String(oid);
+                if (!item.hidden) found = true;
+            });
+
+            document.getElementById('no_invitations').hidden = found;
+
+            dialog.showModal();
+        }
+    </script>
+</dialog>
+<dialog id="invitation_dialog" style="width: 30%;">
+    <form id="org_invitation_form" method="POST" action="process.php?r=generate_invitation">
+        <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
+        <input type="hidden" name="oid">
+
+        <h3><?= __("Create invitation") ?></h3>
+        <br />
+        <label><?= __("Validity (seconds)") ?></label>
+        <input type="number" name="expires_after_n_secs" class="forminput" value="3600" min="1" required>
+
+        <br />
+        <label><?= __("Maximum uses") ?></label>
+        <input type="number" name="expires_after_n_usages" class="forminput" value="1" min="1" required>
+
+        <br />
+        <br />
+        <br />
+        <button type="submit" class="button" style="border: none; font: inherit;"><?= __("Generate") ?></button>
+        <a class="button" onclick="document.getElementById('invitation_dialog').close();">Cancel</a>
+    </form>
+    <script>
+        function open_invitation_dialog(oid) {
+            const form = document.getElementById('org_invitation_form');
+
+            form.reset();
+            form.elements.oid.value = oid;
+
+            document.getElementById('invitation_dialog').showModal();
+        }
+    </script>
+</dialog>
+<dialog id="role_dialog">
+    <h2>Add role</h2>
+    <form id="role_form" method="POST">
+        <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
+        <input type="hidden" name="rid">
+        <div style="display: flex;">
+            <div style="width: 50%;">
+                <label><?php echo(__("Role name")); ?></label>
+                <input type="text" name="role_name" class="forminput" placeholder="Role name" style="width: 90%;"/><br /><br />
+                <label><?php echo(__("Role description")); ?></label>
+                <input type="text" name="description" class="forminput" placeholder="Role description" style="width: 90%;"/><br /><br />
+                <div style="display: flex; gap: 0.5vmax; align-items: center;">
+                    <input type="color" name="color" value="#9a9a9a" style="background-color: transparent; border: none; width: 3vmax; aspect-ratio: 1 / 1; height: auto; border-radius: 1.5vmax;"/>
+                    <label style="margin-left: 11%;"><?php echo(__("Priority")); ?></label>
+                    <input type="number" name="priority" min="2" max="998" class="forminput" placeholder="Priority" style="width: calc(70% - 4vmax);"/><br /><br />
+                </div>
+                <div>
+                    <?php
+                        $available_icons = array(
+                            'fas fa-user-circle' => __("User"),
+                            'fas fa-users' => __("Users"),
+                            'fas fa-globe' => __("Globe"),
+                            'fas fa-wrench' => __("Wrench"),
+                            'fas fa-shield-alt' => __("Shield"),
+                            'fa fa-institution' => __("Institution"),
+                            'fas fa-key' => __("Key"),
+                            'fas fa-graduation-cap' => __("Education"),
+                            'fas fa-book' => __("Book"),
+                            'fas fa-feather' => __("Feather"),
+                            'fas fa-microphone' => __("Microphone"),
+                            'fas fa-star' => __("Star"),
+                            'fas fa-crown' => __("Crown"),
+                            'fas fa-code' => __("Code")
+                        );
+                        ?>
+                    <div class="icon_picker">
+                        <?php foreach ($available_icons as $icon => $title) { ?>
+                            <label title="<?= htmlentities($title) ?>">
+                                <input type="radio" name="icon"
+                                    value="<?= htmlentities($icon) ?>"
+                                    aria-label="<?= htmlentities($title) ?>">
+                                <span>
+                                    <i class="<?= htmlentities($icon) ?>"
+                                    aria-hidden="true"></i>
+                                </span>
+                            </label>
+                        <?php } ?>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 3vmax; right: 50%; width: 50%;">
+                    <button type="submit" class="button" style="border: none; font: inherit; margin-right: 7.5%;"><?= __("Save role") ?></button>
+                    <a class="button" onclick="document.getElementById('role_dialog').close();" style="margin-right: 0.5vmax;"><?= __("Cancel") ?></a>
+                    <button type="submit" class="button_red" id="role_delete_button" form="role_delete_form" style="margin-right: 0.5vmax;"><?= __("Remove role") ?></button>
+                </div>
+            </div>
+            <div style="width: 50%;">
+                <span>Permissions</span>
+                <?php
+                    include_once __DIR__ . '/config/permissions.php';
+                foreach ($available_permissions as $perm) {
+                    ?>
+                        <details>
+                            <summary><?php echo($perm['permission_category_title']); ?></summary>
+                        <?php
+                        foreach ($perm['permissions'] as $permission) {
+                            ?>
+                                        <label class="permission_item">
+                                            <input type="checkbox" name="permissions[]"
+                                                value="<?= htmlentities($permission['permission_key']) ?>">
+                                            <span>
+                                        <?= htmlentities($permission['permission_key']) ?>
+                                                <small>
+                                            <?= htmlentities($permission['permission_desc']) ?>
+                                                </small>
+                                            </span>
+                                        </label>
+                                <?php
+                        }
+                        ?>  
+                        </details>
+                    <?php
+                }
+                ?>
+            </div>
+        </div>
+    </form>
+    <form id="role_delete_form" method="POST" action="process.php?r=delete_role">
+        <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
+        <input type="hidden" name="rid">
+    </form>
+    <script>
+        function open_role_dialog(button = null) {
+            const dialog = document.getElementById('role_dialog');
+            const form = document.getElementById('role_form');
+            const del_button = document.getElementById('role_delete_button');
+            const del_form = document.getElementById('role_delete_form');
+
+            const role = button ? JSON.parse(button.dataset.role) : null;
+
+            form.action = role
+                ? 'process.php?r=modify_role'
+                : 'process.php?r=create_role';
+
+            form.reset();
+
+            form.elements.rid.value = role?.role_id ?? '';
+            form.elements.role_name.value = role?.role_name ?? '';
+            form.elements.description.value = role?.description ?? '';
+            form.elements.priority.value = role?.priority ?? '';
+            form.elements.color.value = role?.color ?? '#9a9a9a';
+
+            del_form.elements.rid.value = role?.role_id ?? '';
+            del_button.style.display = role ? 'block' : 'none';
+
+            form.querySelectorAll('input[name="icon"]').forEach(input => {
+                input.checked = input.value ===
+                    (role?.icon ?? 'fas fa-user-circle');
+            });
+
+            form.querySelectorAll('input[name="permissions[]"]').forEach(input => {
+                input.checked = (role?.permissions ?? []).includes(input.value);
+            });
+
+            dialog.querySelector('h2').textContent =
+                role ? 'Edit role' : 'Add role';
+
+            dialog.showModal();
+        }
+    </script>
+</dialog>
 <div id="user_dialog" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); position: fixed; top: 0; left: 0; z-index: 999">
     <span onClick="document.getElementById('user_dialog').style.display = 'none';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 0; right: 0;">×</span>
     <div style="background-color: var(--bg); color: var(--text); width: 30vmax; max-height: 80vh; padding: 1vmax 1vmax; border-radius: 0.2vmax;">
@@ -313,18 +620,38 @@
             <input style="width: 96%;" name="username" class="forminput" type="text" placeholder="<?php echo(__("Username")); ?>" />
             <input style="width: 96%;" name="name" class="forminput" type="text" placeholder="<?php echo(__("Name")); ?>" />
             <input style="width: 96%;" name="surname" class="forminput" type="text" placeholder="<?php echo(__("Surname")); ?>" />
-            <input style="width: 96%;" name="org" class="forminput" type="text" placeholder="<?php echo(__("Organization")); ?>" />
-            <select style="width: 100%;" name="role" class="forminput">
-                <?php
-                    $db_query = $pdo->prepare('SELECT * FROM ROLES WHERE priority>:user_priority ORDER BY priority');
-                    $db_query->execute(['user_priority' => $_SESSION['AUTH_ROLE']['priority']]);
-
-                while ($row = $db_query->fetch()) {
-                    echo("<option value=" . $row['ROLE_ID'] . ">" . $row['role_name'] . "</option>");
-                }
-                ?>
-            </select>
             <br />
+            <br />
+            <div class="user_role_picker">
+                <?php
+                    $db_query = $pdo->prepare('
+                        SELECT * FROM ROLES
+                        WHERE priority > :user_priority
+                        AND priority <= 999
+                        ORDER BY priority
+                    ');
+
+                    $db_query->execute([
+                        'user_priority' => $_SESSION['AUTH_ROLE']['priority']
+                    ]);
+
+                    while ($role = $db_query->fetch()) {
+                        ?>
+                    <label class="permission_item">
+                        <input type="checkbox" name="roles[]"
+                            value="<?= (int) $role['ROLE_ID'] ?>">
+
+                        <i class="<?= htmlentities($role['icon']) ?>"></i>
+
+                        <span>
+                            <?= htmlentities(__($role['role_name'])) ?>
+                            <small>
+                                <?= htmlentities(__($role['description'])) ?>
+                            </small>
+                        </span>
+                    </label>
+                    <?php } ?>
+            </div>
             <br />
             <input style="width: 96%;" name="mail" class="forminput" type="text" placeholder="<?php echo(__("E-mail address")); ?>" />
             <input style="width: 96%;" name="password" class="forminput" type="password" placeholder="<?php echo(__("Password")); ?>" />
@@ -340,7 +667,7 @@
         <br style="clear: both;"/>
     </div>
 </div>
-<div id="plugins_dialog" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); position: fixed; top: 0; left: 0; z-index: 999;">
+<div id="plugins_dialog" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); position: fixed; top: 0; left: 0; z-index: 999;">
     <span onClick="document.getElementById('plugins_dialog').style.display = 'none';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 0; right: 0;">×</span>
     <div style="background-color: var(--bg); color: var(--text); width: 80vw; height: 80vh; padding: 1vmax 1vmax; border-radius: 0.2vmax; overflow: auto;">
         <h1 style="text-align: center;"><?php echo(__("Search for the plugin on GitHub")); ?>&nbsp;&nbsp;<i class="fa-brands fa-github"></i></h1>
@@ -425,6 +752,7 @@
     <a href="#initial_parameters"><?php echo(__("Initial parameters")); ?></a>
     <a href="#plugins"><?php echo(__("Plugins")); ?></a>
     <a href="#roles"><?php echo(__("Roles")); ?></a>
+    <a href="#organizations"><?php echo(__("Organizations")); ?></a>
     <a href="#users"><?php echo(__("Users")); ?></a>
 </div>
 <div class="window" id="initial_parameters">
@@ -671,7 +999,7 @@
     <h2 class="window_title"><?php echo(__("Roles")); ?></h2>
     <p style="margin-left: 5%; display: flex; align-items: center;">
         <span style="float: left; flex: 100;"><i class='fas fa-info-circle'></i>&nbsp;&nbsp;<?php echo(__("In this section you can modify groups or add a new one.")); ?></span>
-        <a class="button" onClick="open_role_dialog();"><?php echo(__("Add role")); ?></a>
+        <a class="button" onClick="open_role_dialog();"><i class="fa fa-plus"></i>&nbsp;<?php echo(__("Add role")); ?></a>
         <br />
     </p>
     <br style="clear: both;" />
@@ -685,10 +1013,10 @@
 
         $db_query = $pdo->query('SELECT role_id, permission FROM PERMISSIONS');
         $db_query->execute();
-        while ($permission = $db_query->fetch()) {
-            $permissions_by_role[$permission['role_id']][] = 
-                $permission['permission'];
-        }
+    while ($permission = $db_query->fetch()) {
+        $permissions_by_role[$permission['role_id']][] =
+            $permission['permission'];
+    }
 
         $db_query = $pdo->prepare('SELECT ROLES.*,
             (
@@ -701,7 +1029,9 @@
         $db_query->execute();
 
         while ($row = $db_query->fetch()) {
-            if ($row['priority'] < $_SESSION['AUTH_ROLE']['priority']) continue;
+            if ($row['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
+                continue;
+            }
             $role_data = htmlspecialchars(json_encode(array(
                 'role_id' => $row['ROLE_ID'],
                 'role_name' => $row['role_name'],
@@ -719,152 +1049,47 @@
                     </div>
                     <p style="margin-right: 1vmax;">' . htmlentities($row['priority']) . '</p>
                     <p style="margin-right: 1vmax;">' . htmlentities($row['number_of_permissions']) . '</p>');
-            if ($row['priority']>$_SESSION['AUTH_ROLE']['priority'] and $row['priority']<999) echo('
+            if ($row['priority'] > $_SESSION['AUTH_ROLE']['priority'] and $row['priority'] < 999) {
+                echo('
                     <a class="button" style="margin-right: 0; text-align: center;" data-role="' . $role_data . '" onclick="open_role_dialog(this);">Edytuj</a>
                 ');
+            }
             echo('<br style="clear: both;"/>
                 </div>');
         }
+        ?>
+    <br />
+    <br />
+</div>
+<div class="window" id="organizations">
+    <h2 class="window_title"><?php echo(__("Organizations")); ?></h2>
+    <p style="margin-left: 5%;">
+        <i class='fas fa-info-circle'></i>&nbsp;&nbsp;<?php echo(__("In this section you can modify organizations.")); ?>
+    </p>
+    <a class="button" style="margin-right: 5%;" onClick="open_org_dialog();"><i class="fa fa-plus"></i>&nbsp;<?php echo(__("Add organization")); ?></a>
+    <br style="clear: both;" />
+    <?php
+        $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS');
+        $db_query->execute();
+
+    while ($row = $db_query->fetch()) {
+        $org_data = htmlspecialchars(json_encode(array(
+            'org_id' => $row['ORG_ID'],
+            'organization_name' => $row['organization_name'],
+            'description' => $row['organization_description'],
+            'organization_mail' => $row['organization_mail'],
+            'organization_url' => $row['organization_socialmedia']
+        ), JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8');
+        echo('<div class="org_user org_row" id="user_' . $row['ORG_ID'] . '" style="background: linear-gradient(to right,' . (boolval($row['organization_verified']) ? "#3c643f" : "#b49f00") . ' 0%,var(--container-hover-bg) 1%);">
+                <b>&emsp;' . ((boolval($row['organization_verified'])) ? "<i class=\"fa-solid fa-school-circle-check\"></i>" : "<i class=\"fa-solid fa-circle-question\"></i>") . '&emsp;' . htmlentities($row['organization_name']) . '</b>
+                <span>' . htmlentities($row['organization_mail']) . '</span>
+                <a class="button" style="text-align: center;" href="' . $purifier->purify($row['organization_socialmedia']) . '">' . __('Website/social media') . '</a>
+                <a class="button" style="text-align: center;" data-org="' . $org_data . '" onclick="open_org_dialog(this);">' . __('Edit') . '</a>
+                <a class="button" style="text-align: center;" onclick="open_invitation_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invite') . '</a>
+                <a class="button" style="text-align: center;" onclick="open_active_invitations_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invitations') . '</a>
+            </div>');
+    }
     ?>
-    <dialog id="role_dialog">
-        <h2>Add role</h2>
-        <form id="role_form" method="POST">
-            <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
-            <input type="hidden" name="rid">
-            <div style="display: flex;">
-                <div style="width: 50%;">
-                    <label><?php echo(__("Role name")); ?></label>
-                    <input type="text" name="role_name" class="forminput" placeholder="Role name" style="width: 90%;"/><br /><br />
-                    <label><?php echo(__("Role description")); ?></label>
-                    <input type="text" name="description" class="forminput" placeholder="Role description" style="width: 90%;"/><br /><br />
-                    <div style="display: flex; gap: 0.5vmax; align-items: center;">
-                        <input type="color" name="color" value="#9a9a9a" style="background-color: transparent; border: none; width: 3vmax; aspect-ratio: 1 / 1; height: auto; border-radius: 1.5vmax;"/>
-                        <label style="margin-left: 11%;"><?php echo(__("Priority")); ?></label>
-                        <input type="number" name="priority" min="2" max="998" class="forminput" placeholder="Priority" style="width: calc(70% - 4vmax);"/><br /><br />
-                    </div>
-                    <div>
-                        <?php
-                            $available_icons = array(
-                                'fas fa-user-circle' => __("User"),
-                                'fas fa-users' => __("Users"),
-                                'fas fa-globe' => __("Globe"),
-                                'fas fa-wrench' => __("Wrench"),
-                                'fas fa-shield-alt' => __("Shield"),
-                                'fa fa-institution' => __("Institution"),
-                                'fas fa-key' => __("Key"),
-                                'fas fa-graduation-cap' => __("Education"),
-                                'fas fa-book' => __("Book"),
-                                'fas fa-feather' => __("Feather"),
-                                'fas fa-microphone' => __("Microphone"),
-                                'fas fa-star' => __("Star"),
-                                'fas fa-crown' => __("Crown"),
-                                'fas fa-code' => __("Code")
-                            );
-                        ?>
-                        <div class="icon_picker">
-                            <?php foreach ($available_icons as $icon => $title) { ?>
-                                <label title="<?= htmlentities($title) ?>">
-                                    <input type="radio" name="icon"
-                                        value="<?= htmlentities($icon) ?>"
-                                        aria-label="<?= htmlentities($title) ?>">
-
-                                    <span>
-                                        <i class="<?= htmlentities($icon) ?>"
-                                        aria-hidden="true"></i>
-                                    </span>
-                                </label>
-                            <?php } ?>
-                        </div>
-                    </div>
-                    <div style="position: absolute; bottom: 3vmax; right: 50%; width: 50%;">
-                        <button type="submit" class="button" style="border: none; font: inherit; margin-right: 7.5%;"><?= __("Save role") ?></button>
-                        <a class="button" onclick="document.getElementById('role_dialog').close();" style="margin-right: 0.5vmax;"><?= __("Cancel") ?></a>
-                        <button type="submit" class="button_red" id="role_delete_button" form="role_delete_form" style="margin-right: 0.5vmax;"><?= __("Remove role") ?></button>
-                    </div>
-                </div>
-                <div style="width: 50%;">
-                    <span>Permissions</span>
-                    <?php
-                        include_once __DIR__ . '/config/permissions.php';
-                        foreach($available_permissions as $perm)
-                        {
-                        ?>
-                            <details>
-                                <summary><?php echo($perm['permission_category_title']); ?></summary>
-                                <?php
-                                    foreach($perm['permissions'] as $permission)
-                                    {
-                                        ?>
-                                            <label class="permission_item">
-                                                <input type="checkbox" name="permissions[]"
-                                                    value="<?= htmlentities($permission['permission_key']) ?>">
-
-                                                <span>
-                                                    <?= htmlentities($permission['permission_key']) ?>
-
-                                                    <small>
-                                                        <?= htmlentities($permission['permission_desc']) ?>
-                                                    </small>
-                                                </span>
-                                            </label>
-                                        <?php
-                                    }
-                                ?>  
-                            </details>
-                        <?php
-                        }
-                    ?>
-                </div>
-            </div>
-        </form>
-        <form id="role_delete_form"
-            method="POST"
-            action="process.php?r=delete_role">
-
-            <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
-            <input type="hidden" name="rid">
-        </form>
-        <script>
-            function open_role_dialog(button = null) {
-                const dialog = document.getElementById('role_dialog');
-                const form = document.getElementById('role_form');
-                const del_button = document.getElementById('role_delete_button');
-
-                form.action = button ? 'process.php?r=modify_role' : 'process.php?r=create_role';
-
-                form.reset();
-
-                const role = button ? JSON.parse(button.dataset.role) : null;
-
-                if (role) {
-                    del_button.style.display = 'block';
-                    form.elements.rid.value = role.role_id;
-                    document.getElementById('role_delete_form').elements.rid.value = role?.role_id ?? '';
-                    form.elements.role_name.value = role.role_name;
-                    form.elements.description.value = role.description;
-                    form.elements.priority.value = role.priority;
-                    form.elements.color.value = role.color;
-                } else {
-                    del_button.style.display = 'none';
-                }
-
-
-                form.querySelectorAll('input[name="icon"]').forEach(input => {
-                    input.checked = input.value ===
-                        (role?.icon ?? 'fas fa-user-circle');
-                });
-
-                form.querySelectorAll('input[name="permissions[]"]').forEach(input => {
-                    input.checked = (role?.permissions ?? []).includes(input.value);
-                });
-
-                dialog.querySelector('h2').textContent =
-                    role ? 'Edit role' : 'Add role';
-
-                dialog.showModal();
-            }
-        </script>
-    </dialog>
     <br />
     <br />
 </div>
@@ -876,36 +1101,51 @@
         <a class="button" style="margin-right: 5%;" onClick="add_user();"><i class="fa fa-plus"></i>&nbsp;<?php echo(__("Add user")); ?></a>
         <br style="clear: both;" />
         <?php
-            $db_query = $pdo->prepare('SELECT * FROM USERS');
+            $db_query = $pdo->prepare('SELECT USERS.*,
+                    (
+                        SELECT MIN(ROLES.priority)
+                        FROM AFFILIATION
+                        INNER JOIN ROLES ON ROLES.ROLE_ID = AFFILIATION.role_id
+                        WHERE AFFILIATION.user_id = USERS.USER_ID
+                    ) AS role_priority
+                FROM USERS
+                ORDER BY COALESCE(role_priority, 999), USERS.username');
             $db_query->execute();
 
-        while ($row = $db_query->fetch()) {
-            echo('<div class="org_user">
-					<table style="border-spacing: 3vmin;">
-						<tr id="user_' . $row['USER_ID'] . '">
-							<td>' . get_roles($row['USER_ID'])[0]['role_name'] . '</td>
-							<td><b><span id="org" style="display: none; ">' . htmlentities($row['organization']) . '</span><span id="name">' . htmlentities($row['name']) . '</span> <span id="surname">' . htmlentities($row['surname']) . '</span> (<span id="username">' . htmlentities($row['username']) . '</span>)</b></td>
-							<td><span id="mail">' . htmlentities($row['mail']) . '</span></td>
-							<td style="text-align: right;">' . __("Last login") . ': <b>' . $row['lastlogin'] . '</b></td>
-						</tr>
-					</table>');
-            if (get_roles($row['USER_ID'])[0]['priority'] > $_SESSION['AUTH_ROLE']['priority']) {
-                echo('<a onClick="modify_user(\'' . $row['USER_ID'] . '\');"><i class="fa fa-edit"></i>&nbsp;' . __("Modify") . '</a>');
+            while ($row = $db_query->fetch()) {
+                $roles_data = htmlspecialchars(
+                    json_encode(array_map('strval', array_column(get_roles($row['USER_ID']), 'ROLE_ID'))),
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+                echo('<div class="org_user users_row" id="user_' . $row['USER_ID'] . '" data-roles="' . $roles_data . '">
+				<span>' . htmlentities(implode(', ', array_column(get_roles($row['USER_ID']), 'role_name'))) . '</span>
+				<b><span id="name">' . htmlentities($row['name']) . '</span> <span id="surname">' . htmlentities($row['surname']) . '</span> (<span id="username">' . htmlentities($row['username']) . '</span>)</b>
+				<span id="mail">' . htmlentities($row['mail']) . '</span>
+				<span>' . __("Last login") . ': <b>' . $row['lastlogin'] . '</b></span>');
+                if (get_roles($row['USER_ID'])[0]['priority'] > $_SESSION['AUTH_ROLE']['priority']) {
+                    echo('<a class="button" onClick="modify_user(\'' . $row['USER_ID'] . '\');" style="text-align: center;"><i class="fa fa-edit"></i>&nbsp;' . __("Modify") . '</a>');
+                }
+                echo('</div>');
             }
-            echo('<br style="clear: both;"/>
-				</div>');
-        }
-        ?>
+            ?>
     </p>
     <br />
     <script>
         function modify_user(userid)
         {
+            const row = document.getElementById('user_' + userid);
+            const roles = JSON.parse(row.dataset.roles);
+
+            document.querySelectorAll('#user_form input[name="roles[]"]')
+                .forEach(input => {
+                    input.checked = roles.includes(input.value);
+                });
+
             document.querySelector('#user_dialog h2').innerHTML = document.querySelector('#user_'+userid+' #username').innerHTML;
             document.querySelector('#user_dialog input[name="username"]').value = document.querySelector('#user_'+userid+' #username').innerHTML;
             document.querySelector('#user_dialog input[name="name"]').value = document.querySelector('#user_'+userid+' #name').innerHTML;
             document.querySelector('#user_dialog input[name="surname"]').value = document.querySelector('#user_'+userid+' #surname').innerHTML;
-            document.querySelector('#user_dialog input[name="org"]').value = document.querySelector('#user_'+userid+' #org').innerHTML;
             document.querySelector('#user_dialog input[name="mail"]').value = document.querySelector('#user_'+userid+' #mail').innerHTML;
             document.getElementById('remove_user_form').action = 'process.php?r=remove_user&uid='+userid;
 
@@ -920,12 +1160,16 @@
         }
         function add_user()
         {
+            document.querySelectorAll('#user_form input[name="roles[]"]')
+                .forEach(input => {
+                    input.checked = false;
+                });
+
             document.querySelector('#user_dialog h2').innerHTML = "<?php echo(__("New user")); ?>";
             document.querySelector('#user_dialog input[name="username"]').value = "";
             document.querySelector('#user_dialog input[name="name"]').value = "";
             document.querySelector('#user_dialog input[name="surname"]').value = "";
             document.querySelector('#user_dialog input[name="mail"]').value = "";
-            document.querySelector('#user_dialog input[name="org"]').value = "";
 
             document.querySelector('#user_dialog input[name="password"]').style.display = 'block';
 

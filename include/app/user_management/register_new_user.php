@@ -5,7 +5,7 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-if (!isset($_POST['username'], $_POST['name'], $_POST['surname'], $_POST['org'], $_POST['mail'], $_POST['pass'], $_POST['pass_repeat'])) {
+if (!isset($_POST['username'], $_POST['name'], $_POST['surname'], $_POST['mail'], $_POST['pass'], $_POST['pass_repeat'])) {
     kick();
 }
 if (is_logged_in()) {
@@ -16,7 +16,6 @@ try {
     if (
         !is_string($_POST['username'])
         || !is_string($_POST['pass'])
-        || !is_string($_POST['org'])
         || !is_string($_POST['mail'])
         || !is_string($_POST['name'])
         || !is_string($_POST['surname'])
@@ -38,7 +37,7 @@ try {
     if (is_an_user($_POST['username']) || is_an_user($_POST['mail'])) {
         redirect((boolval(get_misc_value('plugin_portal')) ? '../rejestracja.php' : '/login/register.php') . "?error");
     }
-    if (empty(trim($_POST['name'])) || empty(trim($_POST['surname'])) || empty(trim($_POST['org']))) {
+    if (empty(trim($_POST['name'])) || empty(trim($_POST['surname']))) {
         redirect((boolval(get_misc_value('plugin_portal')) ? '../rejestracja.php' : '/login/register.php') . "?error");
     }
 } catch (Throwable $t) {
@@ -78,15 +77,14 @@ try {
     $is_first = ($db_query->fetch()['count'] == 0) ? true : false;
 
     $user_id = $pdo->query('SELECT UUID()')->fetchColumn();
-    $db_query = $pdo->prepare('INSERT INTO USERS (USER_ID, username, password, mail, name, surname, organization) VALUES (:uid, :username, :password, :mail, :name, :surname, :org)');
+    $db_query = $pdo->prepare('INSERT INTO USERS (USER_ID, username, password, mail, name, surname) VALUES (:uid, :username, :password, :mail, :name, :surname)');
     $db_query->execute([
         'uid' => $user_id,
         'username' => $purifier->purify($_POST['username']),
         'password' => password_hash($_POST['pass'], PASSWORD_ARGON2ID),
         'mail' => filter_var($_POST['mail'], FILTER_VALIDATE_EMAIL),
         'name' => $purifier->purify(trim($_POST['name'])),
-        'surname' => $purifier->purify(trim($_POST['surname'])),
-        'org' => $purifier->purify(trim($_POST['org']))
+        'surname' => $purifier->purify(trim($_POST['surname']))
     ]);
 
     $db_query = $pdo->prepare('INSERT INTO AFFILIATION (user_id, role_id) VALUES (:uid, (SELECT DISTINCT ROLE_ID FROM ROLES WHERE role_name=:role_name))');

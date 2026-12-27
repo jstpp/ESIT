@@ -1,4 +1,5 @@
 <?php
+
     $available_permissions = array(
         array(
             'permission_category_key' => 'global',
@@ -29,6 +30,10 @@
                 array(
                     'permission_key' => 'main.display.user_settings',
                     'permission_desc' => __("Allows accessing personal account settings.")
+                ),
+                array(
+                    'permission_key' => 'main.display.organization',
+                    'permission_desc' => __("Allows accessing organizations panel.")
                 ),
                 array(
                     'permission_key' => 'main.register',
@@ -279,6 +284,40 @@
                 array(
                     'permission_key' => 'main.role_management.delete_role',
                     'permission_desc' => __("Allows deleting existing roles, subject to the role hierarchy checks.")
+                )
+            )
+        ),
+        array(
+            'permission_category_key' => 'organizations',
+            'permission_category_title' => __("Organization management"),
+            'permissions' => array(
+                array(
+                    'permission_key' => 'main.organizations.*',
+                    'permission_desc' => __("Grants all permissions under the main.organizations namespace, including organization applications, membership invitations and organization management.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.create',
+                    'permission_desc' => __("Allows creating organizations directly through the administration panel.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.delete',
+                    'permission_desc' => __("Allows deleting existing organizations.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.invite',
+                    'permission_desc' => __("Allows generating invitation links for organizations.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.join',
+                    'permission_desc' => __("Allows joining an organization using a valid invitation.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.modify',
+                    'permission_desc' => __("Allows editing existing organizations, including their details and contact information.")
+                ),
+                array(
+                    'permission_key' => 'main.organizations.submit_form',
+                    'permission_desc' => __("Allows submitting an application to create an organization for verification.")
                 )
             )
         ),

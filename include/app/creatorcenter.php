@@ -53,8 +53,39 @@
     .solutions_results_block_progress_bar h2 {
         margin-left: 1vmax;
     }
+    .organization_window {
+        display: flex;
+        align-items: center;
+    }
+    .organization_window a {
+        color: var(--highlight-color);
+        background-color: white;
+        padding: 0.7vmax;
+        border-radius: 0.5vmax;
+        transition: 0.3s;
+    }
+    .organization_window a:hover {
+        opacity: 0.8;
+    }
 </style>
 
+<div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%);">
+    <?php
+        $org_window_header = !isset($_SESSION['AUTH_ORG']) ? __("Find or create an organization to publish own content!") : htmlentities($_SESSION['AUTH_ORG']['organization_name']);
+    ?>
+    <p style="margin: 0; padding: 1vmax; flex: 10;"><b><?= $org_window_header ?></b></p>
+    <?php
+    if (isset($_SESSION['AUTH_ORG'])) {
+        ?>
+        <a href="index.php?p=organization" style="margin-right: 0.5vmax;"><?= __("My organization") ?></a>
+        <?php
+    } else {
+        ?>
+        <a href="index.php?p=organization" style="margin-right: 0.5vmax;"><?= __("Join/create an organization") ?></a>
+        <?php
+    }
+    ?>
+</div>
 <div style="display: flex; gap: 1vmax; padding: 1vmax;">
     <div style="flex: 1; display: flex; flex-direction: column; gap: 0.5vmax;">
         <center style="margin-bottom: -0.5vmax;">

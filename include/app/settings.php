@@ -94,7 +94,6 @@
     <h2 class="window_title"><?php echo(__("Basic information")); ?></h2>
     <p style="margin-left: 5%;">
         <i class="fa fa-address-book"></i>&nbsp;&nbsp;<b><?php echo(__("Username")); ?>:&emsp;&nbsp;<?php echo(htmlentities($user['username']) . " (" . htmlentities($user['name']) . " " . htmlentities($user['surname']) . ")"); ?></b><br />
-        <i class="fa fa-bank"></i>&nbsp;&nbsp;<b><?php echo(__("Organization")); ?>:</b>&emsp;&nbsp;<?php echo(htmlentities($user['organization'])); ?><br />
         <i class="fa fa-envelope"></i>&nbsp;&nbsp;<b><?php echo(__("E-mail address")); ?>:</b>&emsp;<?php echo(htmlentities($user['mail'])); ?><br />
     </p>
     <form id="delete_account_form" method="POST" action="process.php?r=delete_account" style="margin-left: 5%;">
