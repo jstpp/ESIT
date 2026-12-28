@@ -280,6 +280,18 @@ CREATE TABLE `USERS` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `USERS_PERMISSIONS`
+--
+
+CREATE TABLE `USERS_PERMISSIONS` (
+  `PERMISSION_ID` int(11) NOT NULL,
+  `user_id` char(36) NOT NULL,
+  `permission` text NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `ORGANIZATIONS`
 --
 
@@ -305,6 +317,18 @@ CREATE TABLE `ORGANIZATIONS_MEMBERS` (
   `org_id` int(11) NOT NULL,
   `user_id` char(36) NOT NULL,
   `role` varchar(255) NOT NULL DEFAULT ('member')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `ORGANIZATIONS_PERMISSIONS`
+--
+
+CREATE TABLE `ORGANIZATIONS_PERMISSIONS` (
+  `PERMISSION_ID` int(11) NOT NULL,
+  `org_id` char(36) NOT NULL,
+  `permission` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -557,6 +581,20 @@ ALTER TABLE `USERS`
   ADD PRIMARY KEY (`USER_ID`);
 
 --
+-- Indexes for table `USERS_PERMISSIONS`
+--
+ALTER TABLE `USERS_PERMISSIONS`
+  ADD PRIMARY KEY (`PERMISSION_ID`),
+  ADD KEY `user_id` (`user_id`);
+
+--
+-- Indexes for table `ORGANIZATIONS_PERMISSIONS`
+--
+ALTER TABLE `ORGANIZATIONS_PERMISSIONS`
+  ADD PRIMARY KEY (`PERMISSION_ID`),
+  ADD KEY `org_id` (`org_id`);
+
+--
 -- Indexes for table `ORGANIZATIONS`
 --
 ALTER TABLE `ORGANIZATIONS`
@@ -735,6 +773,18 @@ ALTER TABLE `USERS`
   MODIFY `USER_ID` char(36) NOT NULL DEFAULT (UUID());
 
 --
+-- AUTO_INCREMENT for table `USERS_PERMISSIONS`
+--
+ALTER TABLE `USERS_PERMISSIONS`
+  MODIFY `PERMISSION_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `ORGANIZATIONS_PERMISSIONS`
+--
+ALTER TABLE `ORGANIZATIONS_PERMISSIONS`
+  MODIFY `PERMISSION_ID` int(11) NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `ORGANIZATIONS`
 --
 ALTER TABLE `ORGANIZATIONS`
@@ -837,6 +887,18 @@ ALTER TABLE `CONTENT`
 --
 ALTER TABLE `CONTENT_CTF`
   ADD CONSTRAINT `ctf_info` FOREIGN KEY (`CONTENT_ID`) REFERENCES `CONTENT` (`CONTENT_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `USERS_PERMISSIONS`
+--
+ALTER TABLE `USERS_PERMISSIONS`
+  ADD CONSTRAINT `user_id` FOREIGN KEY (`user_id`) REFERENCES `USERS` (`USER_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `ORGANIZATIONS_PERMISSIONS`
+--
+ALTER TABLE `ORGANIZATIONS_PERMISSIONS`
+  ADD CONSTRAINT `org_id` FOREIGN KEY (`org_id`) REFERENCES `ORGANIZATIONS` (`ORG_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `CTF_SESSIONS`

@@ -16,6 +16,14 @@ final class ContentAccessHandler
             return $status;
         }
 
+        if (has_permission("main.channels." . $set['channel_id'] . ".read") 
+            || has_permission("main.channels." . $set['channel_id'] . ".write")
+            || has_permission("main.channels." . $set['channel_id'] . ".manage")) 
+            {
+                $status['is_available'] = true;
+                return $status;
+            }
+
         $condition = json_decode($set['depends_on']);
         if (!is_object($condition)) {
             return $status;
@@ -89,13 +97,19 @@ final class ContentAccessHandler
                 CONTENT.*, 
                 PROBLEMSETS.publish_time AS set_publish, 
                 CHANNELS.publish_time AS channel_publish, 
-                CHANNELS.isarchived AS channel_archived 
+                CHANNELS.isarchived AS channel_archived,
+                CHANNELS.CHANNEL_ID AS channel_id
             FROM CONTENT
             JOIN PROBLEMSETS ON PROBLEMSETS.SET_ID=CONTENT.problemset
             JOIN CHANNELS ON CHANNELS.CHANNEL_ID=PROBLEMSETS.channel_id
             WHERE CONTENT.CONTENT_ID=:pid LOCK IN SHARE MODE');
         $query->execute(['pid' => $pid]);
         $row = $query->fetch();
+
+        if (has_permission("main.channels." . $row['channel_id'] . ".read") 
+            || has_permission("main.channels." . $row['channel_id'] . ".write")
+            || has_permission("main.channels." . $row['channel_id'] . ".manage")) return true;
+
         if (!$row || !in_array((int)$row['type'], $types, true)) {
             return false;
         }

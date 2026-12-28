@@ -2,7 +2,10 @@
 
     header('Content-Type: application/json');
 
-if (!is_logged_in() || !has_permission('main.channels.update_channel_layout')) {
+if (!is_logged_in() 
+    || !isset($_GET['cid'])
+    || (!has_permission('main.channels.update_channel_layout')
+        && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))) {
     header('HTTP/1.1 403 Forbidden');
     die;
 }

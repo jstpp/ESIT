@@ -31,7 +31,10 @@ if (isset($_GET['category'])) {
                 }
                 array_push($allowed_address_array, $value);
             }
-            $redis->del('misc_' . $key);
+            $keys = $redis->keys('misc_*');
+            if (!empty($keys)) {
+                $redis->del($keys);
+            }
         }
 
         if (isset($allowed_address_array)) {

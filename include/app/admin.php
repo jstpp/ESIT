@@ -960,7 +960,7 @@
         foreach ($plugins as $plugin) {
             echo('<div class="dark-box">
 					<label class="switch-checkbox">
-						<input type="checkbox" name="community_plugin_' . htmlentities($plugin) . '" value="1" id="community_plugin_' . htmlentities($plugin) . '" ' . (boolval(get_misc_value('community_plugin_' . htmlentities($plugin))) ? 'checked' : '') . '>
+						<input type="checkbox" name="community_plugin_' . htmlentities($plugin) . '" value="1" id="community_plugin_' . htmlentities($plugin) . '" ' . (boolval((int)get_misc_value('community_plugin_' . htmlentities($plugin))) ? 'checked' : '') . '>
 						<span class="switch-checkbox-toggle"></span>
 					</label>
 					<label for="community_plugin_' . htmlentities($plugin) . '">&emsp;' . __("Community plugin") . ': <b>' . htmlentities($plugin) . '</b></label>

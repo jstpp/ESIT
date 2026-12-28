@@ -10,6 +10,7 @@
     $_SESSION['temp_otp_secret'] = $userSecret;
 
     $qrBase64 = $otpAuth->getQR($userName, $appName, $userSecret);
+    $user = import_user_settings();
 ?>
 
 <style>

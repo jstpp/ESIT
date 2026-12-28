@@ -5,11 +5,19 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-if (!is_logged_in() || !has_permission('main.channels.modify_problemset')) {
-    kick();
-}
 if (!isset($_GET['sid'], $_POST['update_block_form_name'], $_POST['update_block_form_condition'], $_POST['update_block_form_publish_time'])) {
     redirect("index.php?p=search&error");
+}
+
+$db_query = $pdo->prepare('SELECT channel_id FROM PROBLEMSETS WHERE SET_ID=:sid');
+$db_query->execute(['sid' => $sid]);
+$cid = $db_query->fetch()['channel_id'];
+
+if (!is_logged_in() 
+    || (!has_permission('main.channels.modify_problemset')
+        && !has_permission('main.channels.' . $cid . ".write")
+        && !has_permission('main.channels.' . $cid . ".manage"))) {
+    kick();
 }
 
     $sid = filter_var($_GET['sid'] ?? null, FILTER_VALIDATE_INT);
@@ -34,10 +42,6 @@ try {
     if (empty($title)) {
         redirect("index.php?p=search&error");
     }
-
-    $db_query = $pdo->prepare('SELECT channel_id FROM PROBLEMSETS WHERE SET_ID=:sid');
-    $db_query->execute(['sid' => $sid]);
-    $cid = $db_query->fetch()['channel_id'];
 
     $db_query = $pdo->prepare('UPDATE PROBLEMSETS SET title=:title, depends_on=:depends_on, publish_time=:publish_time WHERE SET_ID=:sid');
     $db_query->execute([

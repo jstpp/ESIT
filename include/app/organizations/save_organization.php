@@ -96,16 +96,20 @@ try {
 
         $org_id = $pdo->lastInsertId();
 
-        $db_query = $pdo->prepare('
+        if (!has_permission('main.organizations.create'))
+        {
+            $db_query = $pdo->prepare('
                 INSERT INTO ORGANIZATIONS_MEMBERS
-                (org_id, user_id)
+                (org_id, user_id, role)
                 VALUES
-                (:org_id, :user_id)
+                (:org_id, :user_id, :role)
             ');
-        $db_query->execute([
-            'org_id' => $org_id,
-            'user_id' => $_SESSION['AUTH_ID']
-        ]);
+            $db_query->execute([
+                'org_id' => $org_id,
+                'user_id' => $_SESSION['AUTH_ID'],
+                'role' => "leader"
+            ]);
+        }
     }
 
     $pdo->commit();

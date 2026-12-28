@@ -3,6 +3,7 @@
     $db_query->execute(['setid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
 
 if ($row = $db_query->fetch()) {
+    $cid = $row['CHANNEL_ID'];
     $chtitle = $row['title'];
     $chimgpath = $row['img_path'];
     $chdescription = $row['description'];
@@ -257,7 +258,9 @@ if ($row = $db_query->fetch()) {
 <br />
 <br />
 <?php
-if (has_permission('main.channels.create_problemset')) {
+if (has_permission('main.channels.create_problemset') 
+    || has_permission('main.channels.' . $cid . ".write")
+    || has_permission('main.channels.' . $cid . ".manage")) {
     echo('
 <div id="new_block_dialog" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); position: fixed; top: 0; left: 0; z-index: 999">
 	<span onClick="document.getElementById(\'new_block_dialog\').style.display = \'none\';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 0; right: 0;">×</span>
@@ -299,7 +302,9 @@ if (has_permission('main.channels.create_problemset')) {
 <div style="display: flex; gap: 1vmax; align-items: flex-start;">
     <div class="window" style="margin-right: 0; min-width: 50%;">
         <h2 class="window_title" style="float: left;"><i class='fas fa-eye'></i>&nbsp;&nbsp;<?php echo(__("Available for You")); ?></h2>
-        <?php if (has_permission('main.channels.create_problemset')) {
+        <?php if (has_permission('main.channels.create_problemset') 
+            || has_permission('main.channels.' . $cid . ".write")
+            || has_permission('main.channels.' . $cid . ".manage")) {
             echo('<a onClick="document.getElementById(\'new_block_dialog\').style.display = \'flex\';" class="button" style="float: right; margin-right: 5%; margin-top: 2.5%;">' . __("Add block") . '</a>');
         } ?>
         <div id="channel_content">
@@ -361,7 +366,11 @@ if (has_permission('main.channels.create_problemset')) {
                             $db_query = $pdo->prepare('SELECT * FROM CONTENT WHERE problemset=:pid');
                             $db_query->execute(['pid' => $object['id']]);
                             $set_results[$set['SET_ID']] = [];
-                            if ($availability['is_available'] or has_permission('main.display.all_resources')) {
+                            if ($availability['is_available'] 
+                            || has_permission('main.display.all_resources')
+                            || has_permission('main.channels.' . $cid . ".read")
+                            || has_permission('main.channels.' . $cid . ".write")
+                            || has_permission('main.channels.' . $cid . ".manage")) {
                                 while ($row = $db_query->fetch()) {
                                     switch ($row['type']) {
                                         case 1:
@@ -455,7 +464,9 @@ if (has_permission('main.channels.create_problemset')) {
                                 echo('&emsp;<small style="color: rgba(14, 149, 109, 1);"><i class=\'fas fa-award\'></i> ' . __("Completed") . '</small>');
                             }
                             echo('</div>');
-                            if (has_permission('main.channels.add_problem')) {
+                            if (has_permission('main.channels.add_problem')
+                                || has_permission('main.channels.' . $cid . ".write")
+                                || has_permission('main.channels.' . $cid . ".manage")) {
                                 echo('<div class="channel_content_chapter_pinned" style="order: 9999; margin-top: 0;">
 										<a href="?p=addproblem&sid=' . $object['id'] . '" class="forminput"><i class=\'fas fa-plus\'></i>&nbsp;&nbsp;' . __("Add problem") . '</a>
 										<a href="?p=addcontent&sid=' . $object['id'] . '" class="forminput"><i class=\'fas fa-plus\'></i>&nbsp;&nbsp;' . __("Add content") . '</a>
@@ -610,7 +621,8 @@ if (has_permission('main.channels.create_problemset')) {
         <p style="margin-left: 2.5%;"><?php echo(htmlentities($chdescription)); ?></p>
         <br />
         <?php
-        if (has_permission('main.channels.archive_channel')) {
+        if (has_permission('main.channels.archive_channel')
+            || has_permission('main.channels.' . $cid . ".manage")) {
             echo('
 				<form method="POST" action="process.php?r=archive_channel&cid=' . filter_var($_GET['id'], FILTER_VALIDATE_INT) . '">
 					<input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" />

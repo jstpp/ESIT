@@ -302,6 +302,7 @@ if ($is_https) {
         string $permission_name,
         $user_id = 0
     ): bool {
+        $status = false;
         global $pdo;
 
         if (!is_logged_in()) {
@@ -315,8 +316,23 @@ if ($is_https) {
         }
         $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM PERMISSIONS INNER JOIN AFFILIATION ON PERMISSIONS.role_id=AFFILIATION.role_id WHERE AFFILIATION.user_id=:uid AND (PERMISSIONS.permission LIKE :permission1 OR PERMISSIONS.permission="*" OR RIGHT(PERMISSIONS.permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(PERMISSIONS.permission, LENGTH(PERMISSIONS.permission) - 1), "%"))');
         $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
+        $status = ($db_query->fetch()) ? true : false;
+        
+        if (!$status)
+        {
+            $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM USERS_PERMISSIONS WHERE user_id=:uid AND (permission LIKE :permission1 OR permission="*" OR RIGHT(permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(permission, LENGTH(permission) - 1), "%"))');
+            $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
+            $status = ($db_query->fetch()) ? true : false;
+        }
 
-        return ($db_query->fetch()) ? true : false;
+        if (!$status)
+        {
+            $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM ORGANIZATIONS_PERMISSIONS INNER JOIN ORGANIZATIONS_MEMBERS ON ORGANIZATIONS_PERMISSIONS.org_id=ORGANIZATIONS_MEMBERS.org_id WHERE ORGANIZATIONS_MEMBERS.user_id=:uid AND (ORGANIZATIONS_PERMISSIONS.permission LIKE :permission1 OR ORGANIZATIONS_PERMISSIONS.permission="*" OR RIGHT(ORGANIZATIONS_PERMISSIONS.permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(ORGANIZATIONS_PERMISSIONS.permission, LENGTH(ORGANIZATIONS_PERMISSIONS.permission) - 1), "%"))');
+            $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
+            $status = ($db_query->fetch()) ? true : false;
+        }
+
+        return $status;
     }
 
     function check_session_timeout(): void

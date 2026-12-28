@@ -6,11 +6,15 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-if (!is_logged_in() || !has_permission('main.channels.create_problemset')) {
-    kick();
-}
 if (!isset($_GET['cid'], $_POST['new_block_form_name'], $_POST['new_block_form_condition'], $_POST['new_block_form_publish_time'])) {
     redirect("index.php?p=search&error");
+}
+
+if (!is_logged_in() 
+    || (!has_permission('main.channels.create_problemset')
+        && !has_permission('main.channels.' . $_GET['cid'] . ".write")
+        && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))) {
+    kick();
 }
 
     $cid = filter_var($_GET['cid'] ?? null, FILTER_VALIDATE_INT);

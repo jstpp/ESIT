@@ -182,6 +182,7 @@ class PluginManager
 
     public function uninstall($plugin_name): bool
     {
+        global $redis;
         try {
             if (!has_permission('main.admin.plugins.uninstall')) {
                 throw new Exception("No permission to uninstall the plugin.");
