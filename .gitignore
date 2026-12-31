@@ -18,6 +18,7 @@
 /setup/npm/*.js
 /vendor/
 /.phpunit.cache/
+/include/diagnostics/reports/*
 *~
 *.pyc
 *.env
