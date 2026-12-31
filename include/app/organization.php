@@ -12,24 +12,18 @@ if (!is_logged_in()) {
         LIMIT 1
     ');
     $db_query->execute(['uid' => $_SESSION['AUTH_ID']]);
-    $org = $db_query->fetch(PDO::FETCH_ASSOC) ?: null;
+    $org = $db_query->fetch() ?: null;
 
     if ($org !== null) {
-        $db_query = $pdo->prepare('
-            SELECT USERS.USER_ID, USERS.username, USERS.name, USERS.surname, ORGANIZATIONS_MEMBERS.role
+        $db_query = $pdo->prepare('SELECT USERS.USER_ID, USERS.username, USERS.name, USERS.surname, ORGANIZATIONS_MEMBERS.role
             FROM ORGANIZATIONS_MEMBERS
-            INNER JOIN USERS ON USERS.USER_ID = ORGANIZATIONS_MEMBERS.user_id
-            INNER JOIN ORGANIZATIONS_MEMBERS AS current_membership
-                ON current_membership.org_id = ORGANIZATIONS_MEMBERS.org_id
-                AND current_membership.user_id = :uid
+            INNER JOIN USERS ON ORGANIZATIONS_MEMBERS.user_id=USERS.USER_ID
             WHERE ORGANIZATIONS_MEMBERS.org_id = :oid
-            ORDER BY USERS.username
-        ');
+            ORDER BY USERS.username');
         $db_query->execute([
-            'oid' => $org['ORG_ID'],
-            'uid' => $_SESSION['AUTH_ID']
+            'oid' => $org['ORG_ID']
         ]);
-        $members = $db_query->fetchAll(PDO::FETCH_ASSOC);
+        $members = $db_query->fetchAll();
 
         if (!$members) {
             $org = null;

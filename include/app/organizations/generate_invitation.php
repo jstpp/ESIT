@@ -1,7 +1,7 @@
 <?php
 $oid = filter_var($_POST['oid'] ?? null, FILTER_VALIDATE_INT);
 if (!is_logged_in() 
-    && (!has_permission('main.organization.invite')
+    || (!has_permission('main.organizations.invite')
     && (!get_org()['role']==="leader"
     || get_org()['ORG_ID']!==$oid))
 ) {

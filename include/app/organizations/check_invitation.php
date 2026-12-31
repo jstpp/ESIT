@@ -1,20 +1,27 @@
 <?php
 
-    $url = $_POST['invitation_url'] ?? '';
-    $query = parse_url(trim($url), PHP_URL_QUERY);
-if (!is_string($query)) {
-    kick();
-}
-    parse_str($query, $params);
+    if(!isset($_GET['key']))
+    {
+        $url = $_POST['invitation_url'] ?? '';
+        $query = parse_url(trim($url), PHP_URL_QUERY);
+        if (!is_string($query)) {
+            kick();
+        }
+        parse_str($query, $params);
+    }
     $key = $params['key'] ?? $_GET['key'] ?? '';
-if (!is_string($key) || strlen($key) == 0) {
-    kick();
-}
-if (!preg_match('/^[a-f0-9]{64}$/D', $key)) {
-    kick();
-}
+    if (!is_string($key) || strlen($key) == 0) {
+        kick();
+    }
+    if (!preg_match('/^[a-f0-9]{64}$/D', $key)) {
+        kick();
+    }
 
 try {
+    $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS_MEMBERS WHERE user_id=:uid');
+    $db_query->execute(['uid' => $_SESSION['AUTH_ID']]);
+    if ($row = $db_query->fetch()) redirect("index.php?p=organization");
+
     $db_query = $pdo->prepare('
             SELECT * FROM ORGANIZATIONS_INVITATIONS
             WHERE BINARY `key` = :key

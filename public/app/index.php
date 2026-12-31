@@ -33,6 +33,7 @@ if (!is_logged_in()) {
         'dbtresult'     => ['permission' => 'main.display.dbtresult.user', 'path' => 'results/dbtresult.php'],
         'content'       => ['permission' => 'main.display.content', 'path' => 'content.php', 'required' => ['id']],
         'channel'       => ['permission' => 'main.display.channel', 'path' => 'channel.php'],
+        'scoreboard'    => ['permission' => 'main.display.detailed_scoreboard', 'path' => 'channels/detailed_scoreboard.php', 'required' => ['id']],
         'organization'  => ['permission' => 'main.display.organization', 'path' => 'organization.php'],
         'addpost'       => ['permission' => 'main.display.portal.addpost', 'path' => 'portal/addpost.php'],
         'modifypost'    => ['permission' => 'main.display.portal.modifypost', 'path' => 'portal/modifypost.php'],

@@ -5,7 +5,8 @@
 if (!is_logged_in() 
     || !isset($_GET['cid'])
     || (!has_permission('main.channels.update_channel_layout')
-        && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))) {
+        && !has_permission('main.channels.' . $_GET['cid'] . ".manage")
+        && !has_permission('main.channels.' . $_GET['cid'] . ".write"))) {
     header('HTTP/1.1 403 Forbidden');
     die;
 }

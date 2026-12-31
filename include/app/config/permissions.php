@@ -82,6 +82,10 @@
                     'permission_desc' => __("Allows searching published channels, problem sets and content by title.")
                 ),
                 array(
+                    'permission_key' => 'main.display.detailed_scoreboard',
+                    'permission_desc' => __("Allows displaying detailed scoreboard of channel.")
+                ),
+                array(
                     'permission_key' => 'main.channels.update_channel_layout',
                     'permission_desc' => __("Allows updating channel layouts and the arrangement of their contents.")
                 ),

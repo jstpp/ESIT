@@ -57,20 +57,23 @@ if (strtotime($row['result_publish_time']) < strtotime("now")) {
     $anws_resource = 0; #Out of time or out of memory
     $anws_syserror = 0; #System errors
 
-while ($xr = $db_query->fetch()) {
-    $anws_correct += $xr['anws_correct'] * $xr['weight'];
-    $anws_wrong += $xr['anws_wrong'] * $xr['weight'];
-    $anws_resource += $xr['anws_resource'] * $xr['weight'];
-    $anws_syserror += $xr['anws_syserror'] * $xr['weight'];
-    array_push($results, $xr);
-}
-if ($anws_syserror > 0 && ($anws_correct + $anws_wrong + $anws_resource == 0)) {
-    $gradient = "linear-gradient(to left, #ff00f7 0%,transparent 5%);";
-    $percentage = $row['score_percentage'] . "%";
-    $status = __("System error");
-}
-if ($row['is_in_dlq'] == 1) {
-    $anws_syserror = 1;
+if ($row['score_percentage'] != -1 && strtotime($row['result_publish_time']) <= strtotime("now"))
+{
+    while ($xr = $db_query->fetch()) {
+        $anws_correct += $xr['anws_correct'] * $xr['weight'];
+        $anws_wrong += $xr['anws_wrong'] * $xr['weight'];
+        $anws_resource += $xr['anws_resource'] * $xr['weight'];
+        $anws_syserror += $xr['anws_syserror'] * $xr['weight'];
+        array_push($results, $xr);
+    }
+    if ($anws_syserror > 0 && ($anws_correct + $anws_wrong + $anws_resource == 0)) {
+        $gradient = "linear-gradient(to left, #ff00f7 0%,transparent 5%);";
+        $percentage = $row['score_percentage'] . "%";
+        $status = __("System error");
+    }
+    if ($row['is_in_dlq'] == 1) {
+        $anws_syserror = 1;
+    }
 }
 ?>
 <style>

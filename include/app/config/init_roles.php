@@ -48,8 +48,10 @@ function load_initial_roles($pdo, $roles_set = null): bool
                 'main.display.ctfresult.user',
                 'main.display.formresult.user',
                 'main.display.dbtresult.user',
+                'main.channels.search',
                 'main.display.content',
                 'main.display.channel',
+                'main.display.detailed_scoreboard',
                 'main.display.organization',
                 'main.organizations.join',
                 'main.organizations.submit_form',
@@ -100,7 +102,7 @@ function load_initial_roles($pdo, $roles_set = null): bool
             'color' => '#810000',
             'priority' => 50,
             'permissions' => array(
-                'main.channels.*',
+                'main.channels.create_channel',
                 'main.display.channels.*',
                 'main.solutions.exec.silent'
             )

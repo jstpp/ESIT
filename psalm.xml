@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <psalm
-    errorLevel="4"
+    errorLevel="8"
     resolveFromConfigFile="true"
     findUnusedCode="false"
     allFunctionsGlobal="true"

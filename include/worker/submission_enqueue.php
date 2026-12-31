@@ -182,7 +182,6 @@ try {
     if (!savesubmission($submission_id, $sendtext, $submission_lang)) {
         throw new RuntimeException("Saving submission failed.");
     }
-    $pdo->commit();
 } catch (Throwable $t) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
@@ -213,7 +212,12 @@ try {
         $db_query = $pdo->prepare('DELETE FROM REEVALUATION_REQUESTS WHERE submission_id=:sid');
         $db_query->execute(['sid' => $sid]);
     }
+
+    $pdo->commit();
 } catch (Throwable $t) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     extended_exception_handler($t);
     redirect("/app/index.php?p=search&error");
 }

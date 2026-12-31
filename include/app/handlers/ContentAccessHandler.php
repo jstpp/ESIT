@@ -2,10 +2,11 @@
 
 final class ContentAccessHandler
 {
-    public static function checkProblemsetAvailability(
+    public static function getProblemsetAvailabilityConditions(
         int $set_id,
         PDO $pdo
-    ): array {
+    ): array
+    {
         $status = array('is_available' => false, 'condition_title' => 'Unknown', 'condition_id' => -1);
         $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
         $db_query->execute(['sid' => $set_id]);
@@ -15,14 +16,6 @@ final class ContentAccessHandler
             $status['is_available'] = false;
             return $status;
         }
-
-        if (has_permission("main.channels." . $set['channel_id'] . ".read") 
-            || has_permission("main.channels." . $set['channel_id'] . ".write")
-            || has_permission("main.channels." . $set['channel_id'] . ".manage")) 
-            {
-                $status['is_available'] = true;
-                return $status;
-            }
 
         $condition = json_decode($set['depends_on']);
         if (!is_object($condition)) {
@@ -73,6 +66,21 @@ final class ContentAccessHandler
         $status['is_available'] = true;
         return $status;
     }
+    public static function checkProblemsetAvailability(
+        int $set_id,
+        PDO $pdo
+    ): array {
+        $status = self::getProblemsetAvailabilityConditions($set_id, $pdo);
+        if (has_permission("main.channels." . $set['channel_id'] . ".read") 
+            || has_permission("main.channels." . $set['channel_id'] . ".write")
+            || has_permission("main.channels." . $set['channel_id'] . ".manage")) 
+            {
+                $status['is_available'] = true;
+                return $status;
+            }
+
+        return $status;
+    }
 
     public static function canSubmitSolution(
         PDO $pdo,
@@ -106,17 +114,18 @@ final class ContentAccessHandler
         $query->execute(['pid' => $pid]);
         $row = $query->fetch();
 
-        if (has_permission("main.channels." . $row['channel_id'] . ".read") 
-            || has_permission("main.channels." . $row['channel_id'] . ".write")
-            || has_permission("main.channels." . $row['channel_id'] . ".manage")) return true;
-
         if (!$row || !in_array((int)$row['type'], $types, true)) {
             return false;
         }
 
+        if (has_permission("main.channels." . $row['channel_id'] . ".read") 
+            || has_permission("main.channels." . $row['channel_id'] . ".write")
+            || has_permission("main.channels." . $row['channel_id'] . ".manage")) return true;
+            
         if ($mode === 3) {
             return in_array((int)$row['type'], [1, 8], true) && has_permission('main.solutions.exec.recheck');
         }
+
         if ($row['isarchived'] || $row['channel_archived']) {
             return false;
         }

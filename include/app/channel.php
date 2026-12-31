@@ -15,35 +15,29 @@ if ($row = $db_query->fetch()) {
 }
 ?>
 <style>
-    .window table {
-        width: 90%;
-        margin-left: 5%;
-        user-select: none;
-    }
-    .window table a {
-        text-decoration: none;
-        color: var(--highlight-color);
-    }
-    .window table td {
-        border-top: 0.1vw solid gray;
-        padding: 0.5vw 0.5vw;
-    }
-    .window table td a {
-        font-weight: bold;
-        text-align: center;
-        transition: 0.3s;
-        cursor: pointer;
-    }
-    .window table tr {
-        transition: 0.2s;
-        cursor: default;
-    }
-    .window table tr:hover {
+    .scoreboard_card {
+        width: calc(100% - 4vmax);
         background-color: var(--container-hover-bg);
+        border-radius: 0.5vmax;
+        padding: 1vmax 2vmax;
+        display: grid;
+        grid-template-columns: 3vmax 6vmax 1fr;
+        margin-bottom: 0.3vmax;
     }
-    .window #questlist tr {
-        cursor: pointer;
+
+    .card_highlighted {
+        background: linear-gradient(135deg,var(--highlight-color),color-mix(in srgb, var(--highlight-color) 45%, black));
     }
+    .card_gold{
+        background: linear-gradient(135deg,#edb600,color-mix(in srgb, #edb600 20%, black));
+    }
+    .card_silver{
+        background: linear-gradient(135deg,#9b9b9b,color-mix(in srgb, #9b9b9b 20%, black));
+    }
+    .card_bronze{
+        background: linear-gradient(135deg,#b24a00,color-mix(in srgb, #b24a00 20%, black));
+    }
+
     .window .forminput {
         border: 0; 
         padding: 0.75vw 1.25vw; 
@@ -53,6 +47,10 @@ if ($row = $db_query->fetch()) {
         cursor: pointer;
         transition: 0.4s;
         text-decoration: none;
+    }
+
+    .forminput {
+        width: calc(95% - 1.25vw);
     }
     .window .forminput:hover {
         background-color: var(--container-hover-bg-textbox);
@@ -67,19 +65,6 @@ if ($row = $db_query->fetch()) {
         z-index: -1;
         -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
         mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
-    }
-
-    .forminput_2 {
-        background: transparent;
-        outline: none;
-        border: none;
-        border-bottom: 0.3vmin solid rgb(204, 204, 204);
-        font: inherit;
-        width: 98%;
-        margin-left: auto;
-        margin-right: auto;
-        margin-top: 2vmin;
-        padding: 1% 1%;
     }
 
     #channel_content {
@@ -309,7 +294,7 @@ if (has_permission('main.channels.create_problemset')
         } ?>
         <div id="channel_content">
             <?php
-            function generate_content($data, $pdo): void
+            function generate_content($data, $pdo, $cid): void
             {
                 foreach ($data->content as $object) {
                     $object = json_decode(json_encode($object), true);
@@ -317,7 +302,11 @@ if (has_permission('main.channels.create_problemset')
                         $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID=:sid AND publish_time<:currenttime');
                         $db_query->execute(['sid' => $object['id'], 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
                         $set = $db_query->fetch();
-                        $availability = ContentAccessHandler::checkProblemsetAvailability($object['id'], $pdo);
+                        $availability = (has_permission('main.channels.modify_problemset')
+                                        || has_permission('main.channels.' . $cid . ".write")
+                                        || has_permission('main.channels.' . $cid . ".manage")) 
+                        ? ContentAccessHandler::getProblemsetAvailabilityConditions($object['id'], $pdo) 
+                        : ContentAccessHandler::checkProblemsetAvailability($object['id'], $pdo);
                         if (isset($set)) {
                             if (!isset($set['title']) || empty($set['title'])) {
                                 continue;
@@ -325,36 +314,36 @@ if (has_permission('main.channels.create_problemset')
                             echo('
 								<div id="update_block_dialog_' . $set['SET_ID'] . '" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); position: fixed; top: 0; left: 0; z-index: 999">
 									<span onClick="document.getElementById(\'update_block_dialog_' . $set['SET_ID'] . '\').style.display = \'none\';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 0; right: 0;">×</span>
-									<div style="background-color: #dae2e6; color: black; width: 30vmax; max-height: 80vh; padding: 1vmax 1vmax; border-radius: 0.2vmax;">
+									<div style="background-color: var(--bg); color: var(--text); width: 30vmax; max-height: 80vh; padding: 1vmax 1vmax; border-radius: 0.2vmax;">
 										<h2 style="text-align: center;">' . htmlentities($set['title']) . '</h2>
 										<br />
 										<form method="POST" action="process.php?r=modify_problemset&sid=' . $set['SET_ID'] . '" id="update_block_form_' . $set['SET_ID'] . '">
 											<input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" />
-											<input name="update_block_form_name" id="update_block_form_name" class="forminput_2" type="text" placeholder="' . __("Block title") . '" value="' . htmlentities($set['title']) . '" required/>
+											<input name="update_block_form_name" id="update_block_form_name" class="forminput" type="text" placeholder="' . __("Block title") . '" value="' . htmlentities($set['title']) . '" required/>
 											<br />
 											<br />
 											<br />
 											' . __("Availability depends on completion") . ':
-											<select class="forminput_2" name="update_block_form_condition" id="update_block_form_condition">
+											<select class="forminput" name="update_block_form_condition" id="update_block_form_condition" style="width: 98%;">
 												<option value="none"><i>' . __("Nothing") . '</i></option>');
 
                                     $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE channel_id=:cid');
                                     $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
 
-                            while ($row = $db_query->fetch()) {
-                                if ($row['SET_ID'] == $availability['condition_id']) {
-                                            echo('<option value="S' . $row['SET_ID'] . '" selected>' . htmlentities($row['title']) . '</option>');
-                                } else {
-                                                echo('<option value="S' . $row['SET_ID'] . '">' . htmlentities($row['title']) . '</option>');
-                                }
-                            }
+                                    while ($row = $db_query->fetch()) {
+                                        if ($row['SET_ID'] == $availability['condition_id']) {
+                                                    echo('<option value="S' . $row['SET_ID'] . '" selected>' . htmlentities($row['title']) . '</option>');
+                                        } else {
+                                                        echo('<option value="S' . $row['SET_ID'] . '">' . htmlentities($row['title']) . '</option>');
+                                        }
+                                    }
 
                                     echo('</select>
 											<br />
 											<br />
 											<br />
 											' . __("Publish time") . ':
-											<input name="update_block_form_publish_time" id="update_block_form_publish_time" class="forminput_2" type="datetime-local" value="' . htmlentities($set['publish_time']) . '" required/>
+											<input name="update_block_form_publish_time" id="update_block_form_publish_time" class="forminput" type="datetime-local" value="' . htmlentities($set['publish_time']) . '" required/>
 											<br />
 										</form>
 										<br />
@@ -481,7 +470,7 @@ if (has_permission('main.channels.create_problemset')
                 }
             }
             if (isset($chlayout->content) && (is_array($chlayout->content) || is_object($chlayout->content))) {
-                generate_content($chlayout, $pdo);
+                generate_content($chlayout, $pdo, $cid);
             }
 
             ?>
@@ -534,85 +523,61 @@ if (has_permission('main.channels.create_problemset')
     <div class="window" style="margin-left: 0; align-self: stretch;">
         <h2 class="window_title"><i class='fas fa-medal'></i>&nbsp;&nbsp;<?php echo(__("Results")); ?></h2>
         <div style="overflow: auto; width: 90%; margin-left: 5%;">
-            <table id="scoreboard">
-                <tr>
-                    <th><?php echo(__('Username')); ?></th>
-                    <th><?php echo(__('Total')); ?></th>
-                    <?php
-                        $problem_array = array();
-                        $scores = array();
-                        $temp_table_user_ids = array();
-                        $temp_table_total_scores = array();
+            <?php
+                $db_query = $pdo->prepare('SELECT *
+                                           FROM (
+                                               SELECT
+                                                   best_scores.user_id,
+                                                   USERS.username,
+                                                   SUM(best_scores.max_score) AS total_score,
+                                                   RANK() OVER (
+                                                       ORDER BY SUM(best_scores.max_score) DESC
+                                                   ) AS position
+                                               FROM (
+                                                   SELECT
+                                                       SUBMISSIONS.user_id,
+                                                       SUBMISSIONS.problem_id,
+                                                       MAX(SUBMISSIONS.score) AS max_score
+                                                   FROM SUBMISSIONS
+                                                   INNER JOIN CONTENT
+                                                       ON CONTENT.CONTENT_ID = SUBMISSIONS.problem_id
+                                                   INNER JOIN PROBLEMSETS
+                                                       ON PROBLEMSETS.SET_ID = CONTENT.problemset
+                                                   WHERE PROBLEMSETS.channel_id = :cid
+                                                       AND CONTENT.result_publish_time <= CURRENT_TIMESTAMP
+                                                       AND SUBMISSIONS.score >= 0
+                                                       AND SUBMISSIONS.mode IN (1, 3)
+                                                   GROUP BY SUBMISSIONS.user_id, SUBMISSIONS.problem_id
+                                               ) AS best_scores
+                                               INNER JOIN USERS
+                                                   ON USERS.USER_ID = best_scores.user_id
+                                               GROUP BY best_scores.user_id, USERS.username
+                                           ) AS ranking
+                                           WHERE username LIKE :search
+                                           ORDER BY position, username, user_id;
+                                        ');
+                $db_query->execute(['cid' => $_GET['id'], 'search' => '%']);
+                $results = $db_query->fetchAll();
 
-                        $db_query = $pdo->prepare('SELECT CONTENT.* FROM CONTENT INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID INNER JOIN CHANNELS ON PROBLEMSETS.channel_id=CHANNELS.CHANNEL_ID WHERE CHANNELS.CHANNEL_ID=:cid AND result_publish_time<:currenttime ORDER BY CONTENT_ID DESC');
-                        $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
-
-                    while ($row = $db_query->fetch()) {
-                        echo('<th>#' . $row['CONTENT_ID'] . '</th>');
-                        array_push($problem_array, $row['CONTENT_ID']);
-                    }
-
-                        echo("</tr>");
-
-                    foreach ($problem_array as $p) {
-                        $db_query = $pdo->prepare('SELECT SUBMISSIONS.user_id AS user_id, SUBMISSIONS.score AS score, SUBMISSIONS.score_percentage AS score_percentage, SUBMISSIONS.problem_id AS problem_id, USERS.username AS username, CONTENT.result_publish_time AS result_publish_time FROM SUBMISSIONS INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID WHERE SUBMISSIONS.problem_id=:pids AND CONTENT.result_publish_time<:currenttime ORDER BY SUBMISSIONS.problem_id DESC');
-                        $db_query->execute(['pids' => $p, 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
-
-                        while ($row = $db_query->fetch()) {
-                            if (!isset($scores[$row['user_id']]['user_data']['username'])) {
-                                $scores[$row['user_id']]['user_data']['username'] = $row['username'];
-                                $scores[$row['user_id']]['user_data']['user_id'] = $row['user_id'];
-                                $scores[$row['user_id']]['user_data']['total_score'] = 0;
-                            }
-
-                            if (!isset($scores[$row['user_id']][$row['problem_id']]['score'])) {
-                                if ($row['score'] != -1) {
-                                    $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
-                                    $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
-                                    $scores[$row['user_id']]['user_data']['total_score'] += $row['score'];
-                                }
-                            } else {
-                                if ($scores[$row['user_id']][$row['problem_id']]['score'] < $row['score']) {
-                                    if ($row['score'] != -1) {
-                                        $scores[$row['user_id']]['user_data']['total_score'] += ($row['score'] - $scores[$row['user_id']][$row['problem_id']]['score']);
-                                    }
-                                    $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
-                                    $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
-                                }
-                            }
-                        }
-                    }
-
-                    foreach (array_keys($scores) as $u) {
-                        array_push($temp_table_total_scores, $scores[$u]['user_data']['total_score']);
-                        array_push($temp_table_user_ids, $scores[$u]['user_data']['user_id']);
-                    }
-
-
-                        array_multisort($temp_table_total_scores, SORT_DESC, $temp_table_user_ids);
-
-                    foreach ($temp_table_user_ids as $u) {
-                        if ($_SESSION['AUTH_ID'] == $u) {
-                            echo('<tr style="background-color: var(--highlight-color); font-weight: bold;">');
-                        } else {
-                            echo('<tr>');
-                        }
-                        echo('<td>' . $scores[$u]['user_data']['username'] . '</td>');
-                        echo('<td>' . $scores[$u]['user_data']['total_score'] . '</td>');
-                        foreach ($problem_array as $p) {
-                            if (isset($scores[$u][$p]['score']) and (int)$scores[$u][$p]['score'] != -1) {
-                                echo('<td>' . $scores[$u][$p]['score'] . '</td>');
-                            } else {
-                                echo('<td>0</td>');
-                            }
-                        }
-                        echo('</tr>');
-                    }
-                    ?>
-            </table>
+                for($i = 0; $i < count($results); $i++)
+                {
+                    $card_type = '';
+                    if ((int)$results[$i]['position']===1) $card_type = 'card_gold';
+                    if ((int)$results[$i]['position']===2) $card_type = 'card_silver';
+                    if ((int)$results[$i]['position']===3) $card_type = 'card_bronze';
+                    $card_type = ($results[$i]['user_id']===$_SESSION['AUTH_ID']) ? 'card_highlighted' : $card_type;
+            ?>
+                <div class="scoreboard_card <?= $card_type ?>">
+                    <b style="border-right: 0.2vmax solid rgba(100, 100, 100, 0.5);">#<?= htmlentities($results[$i]['position']) ?></b>
+                    <b style="border-right: 0.2vmax solid rgba(100, 100, 100, 0.5); text-align: center;"><?= htmlentities($results[$i]['total_score']) ?> p.</b>
+                    <span style="text-align: right;"><?= htmlentities($results[$i]['username']) ?></span>
+                </div>
+            <?php
+                }
+            ?>
         </div>
         <br />
-        <br />
+        <a class="button" href="index.php?p=scoreboard&id=<?= filter_var($_GET['id'], FILTER_VALIDATE_INT) ?>"><?= __("See detailed scoreboard") ?></a>
     </div>
 </div>
 <div class="window" style="display: flex; gap: 2%;">
