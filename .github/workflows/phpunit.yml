@@ -27,7 +27,7 @@ jobs:
       - name: Install test dependencies
         run: composer install --no-interaction --prefer-dist
       - name: Run test suite
-        run: vendor/bin/phpunit --testsuite ${{ matrix.suite }}
+        run: public/app/modules/composer/vendor/bin/phpunit --testsuite ${{ matrix.suite }}
 
   mariadb-integration:
     runs-on: ubuntu-latest
@@ -59,9 +59,10 @@ jobs:
           extensions: zip, pdo_mysql, mbstring, dom, xml, xmlwriter
           coverage: none
       - name: Install test dependencies
+        working-directory: public/app/modules/composer
         run: composer install --no-interaction --prefer-dist
       - name: Test SQL queries
-        run: vendor/bin/phpunit --testsuite Integration
+        run: public/app/modules/composer/vendor/bin/phpunit --testsuite Integration
       - name: Import complete deployment schema
         if: ${{ !cancelled() }}
         env:
