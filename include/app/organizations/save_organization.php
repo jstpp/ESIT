@@ -33,6 +33,7 @@ foreach (['organization_name', 'description', 'organization_mail', 'organization
     $description = $purifier->purify(trim($_POST['description']));
     $mail = $purifier->purify(trim($_POST['organization_mail']));
     $url = $purifier->purify(trim($_POST['organization_url']));
+    $isverified = (isset($_POST['isverified']) && $_POST['isverified']=="1") ? 1 : 0;
 
 if (strlen($name) === 0) {
     kick();
@@ -90,7 +91,7 @@ try {
             'oname' => $name,
             'odesc' => $description,
             'osm' => $url,
-            'isverified' => (has_permission('main.organizations.create') ? 1 : 0),
+            'isverified' => (has_permission('main.organizations.create') && $isverified ? $isverified : 0),
             'omail' => $mail
         ]);
 

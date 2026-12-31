@@ -219,7 +219,7 @@
     }
     .org_row {
         display: grid;
-        grid-template-columns: 1fr 15vw 15vw 8vw 8vw 8vw;
+        grid-template-columns: 1fr 15vw 8vw 8vw 8vw;
         min-height: 5vmax;
         align-items: center;
     }
@@ -354,7 +354,11 @@
         <input type="text" name="organization_mail" class="forminput" placeholder="Organization mail" style="width: 95%;"/><br /><br />
         <label><?php echo(__("Organization social media/website")); ?></label>
         <input type="text" name="organization_url" class="forminput" placeholder="Organization social media/website" style="width: 95%;"/><br /><br />
+        <input type="checkbox" id="isverified" name="isverified" value="1" />
+        <label for="isverified"><?php echo(__("Is verified?")); ?></label>
         <br style="clear: both" />
+        <br />
+        <br />
         <br />
         <br />
         <div style="position: absolute; bottom: 3vmax; right: 2.5%; width: 100%;">
@@ -387,6 +391,7 @@
             form.elements.description.value = org?.description ?? '';
             form.elements.organization_mail.value = org?.organization_mail ?? '';
             form.elements.organization_url.value = org?.organization_url ?? '';
+            form.elements.isverified.checked = org?.isverified ?? false;
 
             del_button.style.display = org && del_form ? 'block' : 'none';
 
@@ -1069,7 +1074,7 @@
     <a class="button" style="margin-right: 5%;" onClick="open_org_dialog();"><i class="fa fa-plus"></i>&nbsp;<?php echo(__("Add organization")); ?></a>
     <br style="clear: both;" />
     <?php
-        $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS');
+        $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS ORDER BY organization_verified');
         $db_query->execute();
 
     while ($row = $db_query->fetch()) {
@@ -1078,11 +1083,11 @@
             'organization_name' => $row['organization_name'],
             'description' => $row['organization_description'],
             'organization_mail' => $row['organization_mail'],
-            'organization_url' => $row['organization_socialmedia']
+            'organization_url' => $row['organization_socialmedia'],
+            'isverified' => $row['organization_verified']
         ), JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES, 'UTF-8');
         echo('<div class="org_user org_row" id="user_' . $row['ORG_ID'] . '" style="background: linear-gradient(to right,' . (boolval($row['organization_verified']) ? "#3c643f" : "#b49f00") . ' 0%,var(--container-hover-bg) 1%);">
-                <b>&emsp;' . ((boolval($row['organization_verified'])) ? "<i class=\"fa-solid fa-school-circle-check\"></i>" : "<i class=\"fa-solid fa-circle-question\"></i>") . '&emsp;' . htmlentities($row['organization_name']) . '</b>
-                <span>' . htmlentities($row['organization_mail']) . '</span>
+                <b style="overflow: hidden;">&emsp;' . ((boolval($row['organization_verified'])) ? "<i class=\"fa-solid fa-school-circle-check\"></i>" : "<i class=\"fa-solid fa-circle-question\"></i>") . '&emsp;' . htmlentities($row['organization_name']) . '</b>
                 <a class="button" style="text-align: center;" href="' . $purifier->purify($row['organization_socialmedia']) . '">' . __('Website/social media') . '</a>
                 <a class="button" style="text-align: center;" data-org="' . $org_data . '" onclick="open_org_dialog(this);">' . __('Edit') . '</a>
                 <a class="button" style="text-align: center;" onclick="open_invitation_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invite') . '</a>

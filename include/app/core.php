@@ -298,6 +298,26 @@ if ($is_https) {
         return (count($result) > 0) ? $result : [];
     }
 
+    function get_org($user_id = 0): array
+    {
+        global $pdo;
+
+        if (!isset($_SESSION['AUTH_ID'])) {
+            return [];
+        }
+        if ($user_id === 0) {
+            $user_id = $_SESSION['AUTH_ID'];
+        }
+
+        $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS_MEMBERS
+                                    INNER JOIN ORGANIZATIONS ON ORGANIZATIONS_MEMBERS.org_id=ORGANIZATIONS.ORG_ID
+                                    WHERE ORGANIZATIONS_MEMBERS.user_id=:uid');
+        $db_query->execute(['uid' => $user_id]);
+        
+        $result = $db_query->fetchAll();
+        return (count($result) > 0) ? $result[0] : [];
+    }
+
     function has_permission(
         string $permission_name,
         $user_id = 0

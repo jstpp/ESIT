@@ -1,6 +1,10 @@
 <?php
-
-if (!is_logged_in() || !has_permission('main.organization.invite')) {
+$oid = filter_var($_POST['oid'] ?? null, FILTER_VALIDATE_INT);
+if (!is_logged_in() 
+    && (!has_permission('main.organization.invite')
+    && (!get_org()['role']==="leader"
+    || get_org()['ORG_ID']!==$oid))
+) {
     kick();
 }
 
@@ -8,7 +12,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     kick();
 }
 
-    $oid = filter_var($_POST['oid'] ?? null, FILTER_VALIDATE_INT);
     $expires_after_n_secs = filter_var($_POST['expires_after_n_secs'] ?? 3600, FILTER_VALIDATE_INT);
     $expires_after_n_usages = filter_var($_POST['expires_after_n_usages'] ?? 1, FILTER_VALIDATE_INT);
 
@@ -60,8 +63,8 @@ try {
     ]);
 
     insert_flash_message('success', __("Success"), __("Invitation created."));
-    redirect("index.php?p=admin#organizations");
+    redirect(has_permission('main.organization.invite') ? "index.php?p=admin#organizations" : "index.php?p=organization");
 } catch (Throwable $t) {
     extended_exception_handler($t);
-    redirect("index.php?p=organization&error");
+    redirect(has_permission('main.organization.invite') ? "index.php?p=admin&error#organizations" : "index.php?p=organization&error");
 }

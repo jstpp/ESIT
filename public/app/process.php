@@ -51,7 +51,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'search'                    => ['mode' => 'non-interactive', 'permission' => 'main.channels.search', 'path' => 'app/content/search.php', 'required' => ['key'], 'csrf_token_required' => false],
         'submit_org_form'           => ['mode' => 'interactive', 'permission' => 'main.organizations.submit_form', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
         'join_organization'         => ['mode' => 'interactive', 'permission' => 'main.organizations.join', 'path' => 'app/organizations/check_invitation.php', 'csrf_token_required' => false],
-        'generate_invitation'       => ['mode' => 'interactive', 'permission' => 'main.organizations.invite', 'path' => 'app/organizations/generate_invitation.php', 'csrf_token_required' => true],
+        'generate_invitation'       => ['mode' => 'interactive', 'permission' => 'main.organizations.%', 'path' => 'app/organizations/generate_invitation.php', 'csrf_token_required' => true],
         'create_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.create', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
         'modify_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.modify', 'path' => 'app/organizations/save_organization.php', 'csrf_token_required' => true],
         'delete_organization'       => ['mode' => 'interactive', 'permission' => 'main.organizations.delete', 'path' => 'app/organizations/delete_organization.php', 'csrf_token_required' => true]
