@@ -577,7 +577,7 @@ if (has_permission('main.channels.create_problemset')
             ?>
         </div>
         <br />
-        <a class="button" href="index.php?p=scoreboard&id=<?= filter_var($_GET['id'], FILTER_VALIDATE_INT) ?>"><?= __("See detailed scoreboard") ?></a>
+        <a class="button" style="width: calc(90% - 2vmax); text-align: center;" href="index.php?p=scoreboard&id=<?= filter_var($_GET['id'], FILTER_VALIDATE_INT) ?>"><?= __("See detailed scoreboard") ?></a>
     </div>
 </div>
 <div class="window" style="display: flex; gap: 2%;">

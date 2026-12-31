@@ -44,6 +44,7 @@ services:
       - ./public/portal/elements:/www/esit/public/include/elements
       - ./public/include/resources:/www/esit/public/include/resources
       - ./setup/php.ini:/usr/local/etc/php/conf.d/esit-php.ini
+      - ./phpunit.xml:/www/esit/phpunit.xml
     networks:
       - default-network
       - data-network

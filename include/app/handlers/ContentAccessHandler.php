@@ -4,13 +4,18 @@ final class ContentAccessHandler
 {
     public static function getProblemsetAvailabilityConditions(
         int $set_id,
-        PDO $pdo
+        PDO $pdo,
+        ?array $set = null
     ): array
     {
         $status = array('is_available' => false, 'condition_title' => 'Unknown', 'condition_id' => -1);
-        $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
-        $db_query->execute(['sid' => $set_id]);
-        $set = $db_query->fetch();
+
+        if ($set===null)
+        {
+            $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
+            $db_query->execute(['sid' => $set_id]);
+            $set = $db_query->fetch();
+        }
 
         if (!$set) {
             $status['is_available'] = false;
@@ -70,7 +75,17 @@ final class ContentAccessHandler
         int $set_id,
         PDO $pdo
     ): array {
-        $status = self::getProblemsetAvailabilityConditions($set_id, $pdo);
+        $status = array('is_available' => false, 'condition_title' => 'Unknown', 'condition_id' => -1);
+        $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
+        $db_query->execute(['sid' => $set_id]);
+        $set = $db_query->fetch();
+
+        if (!$set) {
+            $status['is_available'] = false;
+            return $status;
+        }
+        
+        $status = self::getProblemsetAvailabilityConditions($set_id, $pdo, $set);
         if (has_permission("main.channels." . $set['channel_id'] . ".read") 
             || has_permission("main.channels." . $set['channel_id'] . ".write")
             || has_permission("main.channels." . $set['channel_id'] . ".manage")) 
@@ -117,10 +132,6 @@ final class ContentAccessHandler
         if (!$row || !in_array((int)$row['type'], $types, true)) {
             return false;
         }
-
-        if (has_permission("main.channels." . $row['channel_id'] . ".read") 
-            || has_permission("main.channels." . $row['channel_id'] . ".write")
-            || has_permission("main.channels." . $row['channel_id'] . ".manage")) return true;
             
         if ($mode === 3) {
             return in_array((int)$row['type'], [1, 8], true) && has_permission('main.solutions.exec.recheck');
@@ -133,7 +144,12 @@ final class ContentAccessHandler
             return false;
         }
 
-        $can_preview = ($mode === 2) && ($row['author_id'] === $_SESSION['AUTH_ID'] || has_permission('main.display.all_resources'));
+        $can_preview = ($mode === 2) && ($row['author_id'] === $_SESSION['AUTH_ID'] 
+        || has_permission('main.display.all_resources')
+        || has_permission("main.channels." . $row['channel_id'] . ".read") 
+        || has_permission("main.channels." . $row['channel_id'] . ".write")
+        || has_permission("main.channels." . $row['channel_id'] . ".manage")
+        );
         if (!$can_preview) {
             foreach ([$row['publish_time'], $row['set_publish'], $row['channel_publish']] as $date) {
                 $published = strtotime($date);

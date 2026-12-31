@@ -1,7 +1,7 @@
 <?php
 if (has_permission('main.channels.create_channel')) {
 ?>
-<div id="new_channel_pane" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px); position: fixed; top: 0; left: 0; z-index: 3;">
+<div id="new_channel_panel" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px); position: fixed; top: 0; left: 0; z-index: 3;">
 	<style>
         .access-add {
             display: flex;
@@ -53,8 +53,8 @@ if (has_permission('main.channels.create_channel')) {
             }
         }
     </style>
-    <span onClick="document.getElementById('new_channel_pane').style.display = 'none';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 3vmax; right: 0;">×</span>
-	<div style="background-color: var(--bg); color: var(--text); width: 30vmax; max-height: 80vh; overflow: auto; padding: 1vmax 1vmax; border-radius: 0.2vmax;">
+    <span onClick="document.getElementById('new_channel_panel').style.display = 'none';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 3vmax; right: 0;">×</span>
+	<div style="background-color: var(--bg); color: var(--text); width: 40vmax; max-height: 80vh; overflow: auto; padding: 1vmax 1vmax; border-radius: 0.2vmax;">
 		<h2 style="text-align: center;"><?= __("Add new channel") ?></h2>
 		<br />
 		<form method="POST" id="new_channel_form" action="process.php?r=create_channel" enctype="multipart/form-data">

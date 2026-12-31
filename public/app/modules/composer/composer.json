@@ -4,6 +4,7 @@
         "phpmailer/phpmailer": "^7.5.0",
         "ezyang/htmlpurifier": "^4.19.1",
         "mincdev/php-otpauth": "^2.1.1",
-        "monolog/monolog": "^3.13.0"
+        "monolog/monolog": "^3.13.0",
+        "phpunit/phpunit": "^13.5.7"
     }
 }

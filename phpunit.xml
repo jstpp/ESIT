@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit bootstrap="include/diagnostics/phpunit/bootstrap.php"
+         colors="true"
+         cacheDirectory=".phpunit.cache"
+         failOnWarning="true"
+         failOnRisky="true">
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>include/diagnostics/phpunit/Unit</directory>
+        </testsuite>
+        <testsuite name="Regression">
+            <directory>include/diagnostics/phpunit/Regression</directory>
+        </testsuite>
+        <testsuite name="Integration">
+            <directory>include/diagnostics/phpunit/Integration</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">include/app/handlers</directory>
+        </include>
+    </source>
+</phpunit>

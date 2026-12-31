@@ -16,6 +16,8 @@
 /include/storage/*
 /setup/npm/node_modules/
 /setup/npm/*.js
+/vendor/
+/.phpunit.cache/
 *~
 *.pyc
 *.env

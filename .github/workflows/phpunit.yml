@@ -1,0 +1,70 @@
+name: PHPUnit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php-tests:
+    name: PHP / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Unit, Regression]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: zip, pdo_mysql, mbstring, dom, xml, xmlwriter
+          coverage: none
+      - name: Install test dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Run test suite
+        run: vendor/bin/phpunit --testsuite ${{ matrix.suite }}
+
+  mariadb-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: esit_phpunit
+          MARIADB_USER: esit_test
+          MARIADB_PASSWORD: esit-test-only
+          MARIADB_ROOT_PASSWORD: esit-root-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      ESIT_TEST_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=esit_phpunit;charset=utf8mb4'
+      ESIT_TEST_DB_USER: esit_test
+      ESIT_TEST_DB_PASSWORD: esit-test-only
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: zip, pdo_mysql, mbstring, dom, xml, xmlwriter
+          coverage: none
+      - name: Install test dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Test SQL queries
+        run: vendor/bin/phpunit --testsuite Integration
+      - name: Import complete deployment schema
+        if: ${{ !cancelled() }}
+        env:
+          DB_CONTAINER: ${{ job.services.mariadb.id }}
+        run: |
+          docker exec -i "$DB_CONTAINER" mariadb -uesit_test -pesit-test-only esit_phpunit < setup/db.sql

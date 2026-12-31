@@ -103,7 +103,7 @@
     <a href="?p=search" id="search"><i class='fas fa-search'></i>&emsp;<?php echo(__("Discover")); ?></a>
     <?php
     if (has_permission('main.channels.create_channel')) {
-        echo('<a onClick="document.getElementById(\'new_channel_pane\').style.display = \'flex\';"><i class=\'fas fa-plus\'></i>&emsp;' . __("Add new channel") . '</a>');
+        echo('<a onClick="document.getElementById(\'new_channel_panel\').style.display = \'flex\';"><i class=\'fas fa-plus\'></i>&emsp;' . __("Add new channel") . '</a>');
     }
     ?>
     <a href="?p=mysolutions" id="mysolutions"><i class='fas fa-paper-plane'></i>&emsp;<?php echo(__("My solutions")); ?></a>
