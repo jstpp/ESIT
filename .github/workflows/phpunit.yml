@@ -25,6 +25,7 @@ jobs:
           extensions: zip, pdo_mysql, mbstring, dom, xml, xmlwriter
           coverage: none
       - name: Install test dependencies
+        working-directory: public/app/modules/composer
         run: composer install --no-interaction --prefer-dist
       - name: Run test suite
         run: public/app/modules/composer/vendor/bin/phpunit --testsuite ${{ matrix.suite }}
