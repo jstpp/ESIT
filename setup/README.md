@@ -15,6 +15,21 @@ The service should be available on `localhost:80` unless you change it. The firs
 <br />
 <br />
 
+## S3 Support
+ESIT supports S3 or local storage drivers. To enable S3 support, please modify your `.env` file to include following variables:
+```
+STORAGE_DRIVER=s3
+S3_BUCKET=<your-bucket>
+S3_REGION=<your-region>
+S3_ENDPOINT=<s3's endpoint>
+S3_PATH_STYLE=true
+AWS_ACCESS_KEY_ID=<access-key>
+AWS_SECRET_ACCESS_KEY=<secret>
+```
+
+<br />
+<br />
+
 ## Files in `/setup` directory
 ### Setup scripts
 | File | Container | Description |
