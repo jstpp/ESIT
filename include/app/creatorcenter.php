@@ -92,15 +92,20 @@
             <h2><?php echo(__("Reevaluation requests")); ?></h2>
         </center>
         <?php
-            $db_query = $pdo->prepare('SELECT USERS.username AS username, SUBMISSIONS.SUBMISSION_ID AS id, SUBMISSIONS.mode AS mode, SUBMISSIONS.verification_time, SUBMISSIONS.submission_time AS submission_time, SUBMISSIONS.score AS score, SUBMISSIONS.score_percentage AS score_percentage, CONTENT.title AS title, CONTENT.type AS type, CONTENT.maxpoints AS max_pts, CONTENT.CONTENT_ID AS problem_id, CONTENT.result_publish_time AS result_publish_time
+            $db_query = $pdo->prepare('SELECT PROBLEMSETS.channel_id AS cid, USERS.username AS username, SUBMISSIONS.SUBMISSION_ID AS id, SUBMISSIONS.mode AS mode, SUBMISSIONS.verification_time, SUBMISSIONS.submission_time AS submission_time, SUBMISSIONS.score AS score, SUBMISSIONS.score_percentage AS score_percentage, CONTENT.title AS title, CONTENT.type AS type, CONTENT.maxpoints AS max_pts, CONTENT.CONTENT_ID AS problem_id, CONTENT.result_publish_time AS result_publish_time
 									   FROM REEVALUATION_REQUESTS 
 									   INNER JOIN SUBMISSIONS ON SUBMISSIONS.SUBMISSION_ID=REEVALUATION_REQUESTS.submission_id
 									   INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID
-									   INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID');
+									   INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID
+                                       INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID');
             $db_query->execute();
             $count = 0;
 
             while ($row = $db_query->fetch()) {
+                if(!has_permission('main.channels.' . $row['cid'] . '.manage') 
+                    && !has_permission('main.channels.' . $row['cid'] . '.write')
+                    && !has_permission('main.solutions.exec.recheck')
+                ) continue;
                 $count++;
                 if (strtotime($row['result_publish_time']) > strtotime("now")) {
                     $gradient = "linear-gradient(to left, rgba(173, 170, 171, 0.5) 0%,transparent 50%);";
@@ -189,11 +194,21 @@
             <h2><?php echo(__("Forms waiting for evaluation")); ?></h2>
         </center>
         <?php
-            $db_query = $pdo->prepare('SELECT CONTENT.title AS title, SUBMISSIONS.content AS content, SUBMISSIONS.SUBMISSION_ID AS subid, USERS.username AS username FROM SUBMISSIONS INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID WHERE SUBMISSIONS.content<>"-" AND SUBMISSIONS.score=-1 ORDER BY SUBMISSIONS.submission_time DESC');
+            $db_query = $pdo->prepare('SELECT PROBLEMSETS.channel_id AS cid, CONTENT.title AS title, SUBMISSIONS.content AS content, SUBMISSIONS.SUBMISSION_ID AS subid, USERS.username AS username 
+                                       FROM SUBMISSIONS
+                                       INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID 
+                                       INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID 
+                                       INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID
+                                       WHERE SUBMISSIONS.content<>"-" AND SUBMISSIONS.score=-1 
+                                       ORDER BY SUBMISSIONS.submission_time DESC');
             $db_query->execute();
 
             $count = 0;
         while ($row = $db_query->fetch()) {
+            if(!has_permission('main.channels.' . $row['cid'] . ".manage") 
+                && !has_permission('main.channels.' . $row['cid'] . ".write")
+                && !has_permission('main.channels.check_form')
+                && !has_permission('main.display.channels.check_the_form')) continue;
             echo('<div class="window" onClick="window.location.href = \'?p=check_the_form&sid=' . $row['subid'] . '\';" style="cursor: pointer;">
 				<h2 class="window_title">' . htmlentities($row['title']) . '</h2><i style="font-size: 0.6vw; color: gray; margin-left: 5%; margin-top: -0.5vw; display: block;">' . __("Click, to start evaluating") . '</i>
 				<p style="margin-left: 5%;">

@@ -6,9 +6,22 @@
     $purifier = new HTMLPurifier($purifier_config);
 
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
-if (!is_logged_in() || !has_permission('main.channels.check_form') || !isset($_POST['form_pts']) || !$id) {
-    kick();
-}
+
+    if (!$id) kick();
+
+    $db_query = $pdo->prepare('SELECT PROBLEMSETS.channel_id AS channel_id
+                                FROM SUBMISSIONS
+                                INNER JOIN PROBLEMSETS ON SUBMISSIONS.problemset_id=PROBLEMSETS.SET_ID
+                                WHERE SUBMISSIONS.SUBMISSION_ID=:sid');
+    $db_query->execute(['sid' => $id]);
+
+    if (!is_logged_in() 
+        || !has_permission('main.channels.check_form') 
+            && !has_permission('main.channels.' . $row['channel_id'] . ".manage") 
+            && !has_permission('main.channels.' . $row['channel_id'] . ".write")
+        || !isset($_POST['form_pts'])) {
+        kick();
+    }
 
 try {
     $db_query = $pdo->prepare('UPDATE SUBMISSIONS SET verification_time=:vertime, score=:score1, score_percentage=(100*:score2/(SELECT DISTINCT maxpoints FROM CONTENT INNER JOIN SUBMISSIONS ON CONTENT.CONTENT_ID=SUBMISSIONS.problem_id WHERE SUBMISSION_ID=:sid1)), comment=:comment WHERE SUBMISSION_ID=:sid2');

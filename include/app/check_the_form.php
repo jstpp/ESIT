@@ -1,5 +1,5 @@
 <?php
-if (!has_permission('main.display.channels.check_the_form') || !isset($_GET['sid'])) {
+if (!isset($_GET['sid'])) {
     kick();
 }
 
@@ -8,33 +8,21 @@ if (!has_permission('main.display.channels.check_the_form') || !isset($_GET['sid
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-    $db_query = $pdo->prepare('SELECT DISTINCT * FROM SUBMISSIONS INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID INNER JOIN USERS ON USERS.USER_ID=SUBMISSIONS.user_id WHERE SUBMISSIONS.SUBMISSION_ID=:sid');
+    $db_query = $pdo->prepare('SELECT DISTINCT * FROM SUBMISSIONS 
+                               INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID 
+                               INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID
+                               INNER JOIN USERS ON USERS.USER_ID=SUBMISSIONS.user_id 
+                               WHERE SUBMISSIONS.SUBMISSION_ID=:sid');
     $db_query->execute(['sid' => $_GET['sid']]);
     $row = $db_query->fetch();
+
+    if (!has_permission('main.display.channels.check_the_form')
+        && !has_permission('main.channels.' . $row['channel_id'] . ".manage") 
+        && !has_permission('main.channels.' . $row['channel_id'] . ".write")) 
+    {
+        kick();
+    }
 ?>
-<style>
-    .window .forminput {
-        border: 0; 
-        padding: 0.75vw 1.25vw; 
-        color: #dae2e6; 
-        background-color: #2a2c2e; 
-        font-family: inherit;
-        outline: none;
-    }
-    .window .forminput_a {
-        border: 0; 
-        padding: 0.75vw 2.5%; 
-        color: #dae2e6; 
-        background-color: #2a2c2e; 
-        font-family: inherit;
-        cursor: pointer;
-        transition: 0.4s;
-        text-decoration: none;
-    }
-    .window .forminput_a:hover {
-        background-color: #3e4145;
-    }
-</style>
 
 <script>
     MathJax = {
@@ -73,7 +61,7 @@ if (!has_permission('main.display.channels.check_the_form') || !isset($_GET['sid
         <br />
         <br />
     </form>
-    <a class="forminput_a" style="margin-left: 5%;" onClick="document.getElementById('rate_form').submit();"><?php echo(__("Submit your assessment")); ?></a>
+    <a class="button" style="margin-left: 5%;" onClick="document.getElementById('rate_form').submit();"><?php echo(__("Submit your assessment")); ?></a>
     <br />
     <br />
     <br />
