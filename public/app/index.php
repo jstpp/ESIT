@@ -17,30 +17,30 @@ if (!is_logged_in()) {
     $general_title = $db_query->fetchColumn() ?: "ESIT";
 
     $allowed_pages = [
-        'dashboard'     => ['permission' => 'main.display.dashboard', 'path' => 'dashboard.php', 'menu_id' => 'dashboard'],
-        'admin'         => ['permission' => 'main.display.admin.configuration', 'path' => 'admin.php', 'menu_id' => 'admin'],
-        'search'        => ['permission' => 'main.display.channels', 'path' => 'search.php', 'menu_id' => 'search'],
-        'mysolutions'   => ['permission' => 'main.display.mysolutions', 'path' => 'mysolutions.php', 'menu_id' => 'mysolutions'],
-        'creatorcenter' => ['permission' => 'main.display.channels.creatorcenter', 'path' => 'creatorcenter.php', 'menu_id' => 'creatorcenter'],
-        'settings'      => ['permission' => 'main.display.user_settings', 'path' => 'settings.php', 'menu_id' => 'settings'],
-        'portal'        => ['permission' => 'main.display.portal.settings', 'path' => 'portal.php', 'menu_id' => 'portal'],
-        'diagnostics'   => ['permission' => 'main.display.admin.diagnostics', 'path' => 'diagnostics.php', 'menu_id' => 'diagnostics'],
-        'logs'          => ['permission' => 'main.display.admin.logs', 'path' => 'logs.php', 'menu_id' => 'logs'],
-        'algresult'     => ['permission' => 'main.display.algresult.user', 'path' => 'results/algresult.php'],
-        'testresult'    => ['permission' => 'main.display.testresult.user', 'path' => 'results/testresult.php'],
-        'ctfresult'     => ['permission' => 'main.display.ctfresult.user', 'path' => 'results/ctfresult.php'],
-        'formresult'    => ['permission' => 'main.display.formresult.user', 'path' => 'results/formresult.php'],
-        'dbtresult'     => ['permission' => 'main.display.dbtresult.user', 'path' => 'results/dbtresult.php'],
-        'content'       => ['permission' => 'main.display.content', 'path' => 'content.php', 'required' => ['id']],
-        'channel'       => ['permission' => 'main.display.channel', 'path' => 'channel.php'],
-        'scoreboard'    => ['permission' => 'main.display.detailed_scoreboard', 'path' => 'channels/detailed_scoreboard.php', 'required' => ['id']],
-        'organization'  => ['permission' => 'main.display.organization', 'path' => 'organization.php'],
-        'addpost'       => ['permission' => 'main.display.portal.addpost', 'path' => 'portal/addpost.php'],
-        'modifypost'    => ['permission' => 'main.display.portal.modifypost', 'path' => 'portal/modifypost.php'],
-        'addproblem'    => ['permission' => 'main.display.channels.addproblem', 'path' => 'add_problem.php'],
-        'addcontent'    => ['permission' => 'main.display.channels.addcontent', 'path' => 'add_content.php'],
-        'check_the_form' => ['permission' => 'main.display.channels.check_the_form', 'path' => 'check_the_form.php'],
-        'video'         => ['permission' => 'main.display.video', 'path' => 'content/content_video.php'],
+        'dashboard'      => ['permission' => 'main.display.dashboard', 'path' => 'dashboard.php', 'menu_id' => 'dashboard'],
+        'admin'          => ['permission' => 'main.display.admin.configuration', 'path' => 'admin.php', 'menu_id' => 'admin'],
+        'search'         => ['permission' => 'main.display.channels', 'path' => 'search.php', 'menu_id' => 'search'],
+        'mysolutions'    => ['permission' => 'main.display.mysolutions', 'path' => 'mysolutions.php', 'menu_id' => 'mysolutions'],
+        'creatorcenter'  => ['permission' => 'main.display.channels.creatorcenter', 'path' => 'creatorcenter.php', 'menu_id' => 'creatorcenter'],
+        'settings'       => ['permission' => 'main.display.user_settings', 'path' => 'settings.php', 'menu_id' => 'settings'],
+        'portal'         => ['permission' => 'main.display.portal.settings', 'path' => 'portal.php', 'menu_id' => 'portal'],
+        'diagnostics'    => ['permission' => 'main.display.admin.diagnostics', 'path' => 'diagnostics.php', 'menu_id' => 'diagnostics'],
+        'logs'           => ['permission' => 'main.display.admin.logs', 'path' => 'logs.php', 'menu_id' => 'logs'],
+        'algresult'      => ['permission' => 'main.display.algresult.user', 'path' => 'results/algresult.php'],
+        'testresult'     => ['permission' => 'main.display.testresult.user', 'path' => 'results/testresult.php'],
+        'ctfresult'      => ['permission' => 'main.display.ctfresult.user', 'path' => 'results/ctfresult.php'],
+        'formresult'     => ['permission' => 'main.display.formresult.user', 'path' => 'results/formresult.php'],
+        'dbtresult'      => ['permission' => 'main.display.dbtresult.user', 'path' => 'results/dbtresult.php'],
+        'content'        => ['permission' => 'main.display.content', 'path' => 'content.php', 'required' => ['id']],
+        'channel'        => ['permission' => 'main.display.channel', 'path' => 'channel.php'],
+        'scoreboard'     => ['permission' => 'main.display.detailed_scoreboard', 'path' => 'channels/detailed_scoreboard.php', 'required' => ['id']],
+        'organization'   => ['permission' => 'main.display.organization', 'path' => 'organization.php'],
+        'addpost'        => ['permission' => 'main.display.portal.addpost', 'path' => 'portal/addpost.php'],
+        'modifypost'     => ['permission' => 'main.display.portal.modifypost', 'path' => 'portal/modifypost.php'],
+        'addproblem'     => ['permission' => 'main.display.channels.addproblem', 'path' => 'add_problem.php'],
+        'addcontent'     => ['permission' => 'main.display.channels.addcontent', 'path' => 'add_content.php'],
+        'check_the_form' => ['permission' => 'main.display.%', 'path' => 'check_the_form.php'],
+        'video'          => ['permission' => 'main.display.video', 'path' => 'content/content_video.php'],
     ];
 
     $current_p = $_GET['p'] ?? 'dashboard';
@@ -264,7 +264,7 @@ if (!is_logged_in()) {
             <?php
             if (boolval(get_misc_value('plugin_debugging'))) {
                 $time = (hrtime(true) - $start_time) / 1e9;
-                $ip = get_real_client_ip();
+                $ip = NetworkingHandler::get_real_client_ip();
                 log_insert(
                     'debug',
                     $ip,

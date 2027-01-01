@@ -104,7 +104,7 @@ function extended_fatal_error_handler(): void
 {
     try {
         $error = error_get_last();
-        $ip = get_real_client_ip();
+        $ip = NetworkingHandler::get_real_client_ip();
 
         if ($error === null) {
             return;
@@ -136,7 +136,7 @@ function extended_error_handler(int $errno, string $errstr, string $errfile, int
 {
     try {
         $error_type = get_error_name($errno);
-        $ip = get_real_client_ip();
+        $ip = NetworkingHandler::get_real_client_ip();
         $content = "Logged an <b>error</b> <code>" . htmlentities($error_type) . "</code> in <code>" . htmlentities($errfile) . ":" . htmlentities($errline) . "</code> triggered by <code>" . htmlentities($ip) . "</code>.";
         $details = "[" . htmlentities($ip) . "; " . htmlentities($error_type) . "; " . htmlentities($errfile) . ":" . htmlentities($errline) . "]\n" . htmlentities($errstr);
         return log_error("error", $ip, $content, $details);
@@ -149,7 +149,7 @@ function extended_error_handler(int $errno, string $errstr, string $errfile, int
 function extended_exception_handler(Throwable $e): bool
 {
     try {
-        $ip = get_real_client_ip();
+        $ip = NetworkingHandler::get_real_client_ip();
         $content = "Logged an <b>exception</b> in <code>" . htmlentities($e->getFile()) . ":" . htmlentities($e->getLine()) . "</code> triggered by <code>" . htmlentities($ip) . "</code>.";
         $details = "[" . htmlentities($ip) . "; EXCEPTION (" . htmlentities(get_class($e)) . "); " . htmlentities($e->getFile()) . ":" . htmlentities($e->getLine()) . "]\n" . htmlentities($e->getMessage());
         return log_error("exception", $ip, $content, $details);

@@ -70,3 +70,47 @@ jobs:
           DB_CONTAINER: ${{ job.services.mariadb.id }}
         run: |
           docker exec -i "$DB_CONTAINER" mariadb -uesit_test -pesit-test-only esit_phpunit < setup/db.sql
+
+  s3-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ESIT_TEST_S3_ENDPOINT: 'http://127.0.0.1:8333'
+      AWS_ACCESS_KEY_ID: esit-test
+      AWS_SECRET_ACCESS_KEY: esit-test-secret
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: zip, pdo_mysql, mbstring, dom, xml, xmlwriter, curl
+          coverage: none
+      - name: Install test dependencies
+        working-directory: public/app/modules/composer
+        run: composer install --no-interaction --prefer-dist
+      - name: Start SeaweedFS
+        run: |
+          docker run -d --name esit-s3 -p 127.0.0.1:8333:8333 \
+            -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e S3_BUCKET=esit-test \
+            chrislusf/seaweedfs:4.51 mini -dir=/data
+          for attempt in {1..30}; do
+            if php -r '
+              require "public/app/modules/composer/vendor/autoload.php";
+              $s3 = new \Aws\S3\S3Client([
+                  "version" => "latest",
+                  "region" => "eu-central-1",
+                  "endpoint" => getenv("ESIT_TEST_S3_ENDPOINT"),
+                  "use_path_style_endpoint" => true,
+                  "retries" => 0,
+                  "http" => ["connect_timeout" => 2, "timeout" => 3]
+              ]);
+              $s3->headBucket(["Bucket" => "esit-test"]);
+            ' >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs esit-s3
+          exit 1
+      - name: Test S3 storage
+        run: public/app/modules/composer/vendor/bin/phpunit --testsuite Integration --filter StorageHandlerS3Test --fail-on-skipped

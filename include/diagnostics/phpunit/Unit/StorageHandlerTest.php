@@ -207,10 +207,12 @@ final class StorageHandlerTest extends TestCase
 
     public function testPublicContentDelivery(): void
     {
-        foreach ([
+        foreach (
+            [
             'portal/resources/1/1.pdf' => 'public-pdf',
             'content/alg/1/pdf/1.pdf' => 'private-pdf'
-        ] as $key => $body) {
+            ] as $key => $body
+        ) {
             self::assertTrue(StorageHandler::mkdir(dirname($key), 0700, true));
             self::assertSame(strlen($body), StorageHandler::put($key, $body));
         }
@@ -229,13 +231,15 @@ register_shutdown_function(static function (): void {
 });
 require $argv[1];
 PHP;
-        foreach ([
+        foreach (
+            [
             ['GET', '/include/resources/1/1.pdf', [200, 'public-pdf']],
             ['HEAD', '/include/resources/1/1.pdf', [200, '']],
             ['GET', '/content/alg/1/pdf/1.pdf?mode=pdffile&cid=1', [404, '']],
             ['GET', '/include/resources/1/%2e%2e/1.pdf', [404, '']],
             ['POST', '/include/resources/1/1.pdf', [405, '']]
-        ] as [$method, $uri, $expected]) {
+            ] as [$method, $uri, $expected]
+        ) {
             $process = proc_open(
                 [PHP_BINARY, '-d', 'display_errors=stderr', '-r', $script, $endpoint, $this->root, $method, $uri],
                 [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],

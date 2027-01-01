@@ -42,6 +42,10 @@
         transition: 0.2s;
         cursor: default;
         user-select: none;
+
+        display: grid;
+        grid-template-columns: 1fr 0.6fr 0.6fr 1fr;
+        align-items: center;
     }
 
     #template_files {
@@ -57,13 +61,8 @@
         transition: 0.2s;
     }
 
-    .org_user table {
-        padding: 0.8vw 0.8vw;
-        width: 70%;
-        float: left;
-    }
     .window .deletebutton {
-        padding: 1vw 1vw;
+        padding: 0.8vw 1vw;
         float: right;
         text-decoration: none;
         margin-left: 0.5vw;
@@ -139,20 +138,15 @@
         $article_content = $row['content'];
         $article_image_path = $row['image_path'];
         echo('<div class="org_user">
-			<table>
-				<tr>
-					<td><b>' . htmlentities($article_title) . '</b> (#' . htmlentities($article_id) . ')</td>
-					<td>' . htmlentities($article_author) . '</td>
-					<td>' . htmlentities($article_time) . '</td>
-				</tr>
-			</table>
+					<span><b>' . htmlentities($article_title) . '</b> (#' . htmlentities($article_id) . ')</span>
+					<span>' . htmlentities($article_author) . '</span>
+					<span>' . htmlentities($article_time) . '</span>
 			<form method="POST" action="process.php?r=deletepost&id=' . htmlentities($article_id) . '">
 				<input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" />
 				<input type="submit" class="deletebutton" value="' . __("Delete") . '">
-			</form>
-			<a class="button" href="?p=modifypost&id=' . htmlentities($article_id) . '">' . __("Modify") . '</a>
-			<a class="button" href="../content.php?id=' . htmlentities($article_id) . '">' . __("Read") . '</a>
-			<br style="clear: both;"/>
+			    <a style="margin-left: 0;" class="button" href="?p=modifypost&id=' . htmlentities($article_id) . '">' . __("Modify") . '</a>
+			    <a style="margin-left: 0;" class="button" href="../content.php?id=' . htmlentities($article_id) . '">' . __("Read") . '</a>
+            </form>
 		</div>');
     }
     ?>

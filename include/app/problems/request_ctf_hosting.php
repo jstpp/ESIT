@@ -4,7 +4,7 @@ if (!is_logged_in()) {
     kick();
 }
 
-if (!api_rate_limit_tick(1200, 300, "send_solutions")) {
+if (!NetworkingHandler::api_rate_limit_tick(1200, 300, "send_solutions")) {
     header('HTTP/1.1 429 Too Many Requests');
     die;
 }

@@ -102,10 +102,13 @@
             $count = 0;
 
             while ($row = $db_query->fetch()) {
-                if(!has_permission('main.channels.' . $row['cid'] . '.manage') 
+                if (
+                    !has_permission('main.channels.' . $row['cid'] . '.manage')
                     && !has_permission('main.channels.' . $row['cid'] . '.write')
                     && !has_permission('main.solutions.exec.recheck')
-                ) continue;
+                ) {
+                    continue;
+                }
                 $count++;
                 if (strtotime($row['result_publish_time']) > strtotime("now")) {
                     $gradient = "linear-gradient(to left, rgba(173, 170, 171, 0.5) 0%,transparent 50%);";
@@ -131,27 +134,27 @@
 
                 switch ($row['type']) {
                     case 1:
-                        $problem = content_type_identification('alg');
+                        $problem = ContentManager::content_type_identification('alg');
                         $resultdest = "algresult";
                         break;
                     case 2:
-                        $problem = content_type_identification('ctf');
+                        $problem = ContentManager::content_type_identification('ctf');
                         $resultdest = "ctfresult";
                         break;
                     case 3:
-                        $problem = content_type_identification('och');
+                        $problem = ContentManager::content_type_identification('och');
                         $resultdest = "testresult";
                         break;
                     case 4:
-                        $problem = content_type_identification('mch');
+                        $problem = ContentManager::content_type_identification('mch');
                         $resultdest = "testresult";
                         break;
                     case 5:
-                        $problem = content_type_identification('opn');
+                        $problem = ContentManager::content_type_identification('opn');
                         $resultdest = "formresult";
                         break;
                     default:
-                        $problem = content_type_identification('unk');
+                        $problem = ContentManager::content_type_identification('unk');
                         break;
                 }
 
@@ -204,12 +207,16 @@
             $db_query->execute();
 
             $count = 0;
-        while ($row = $db_query->fetch()) {
-            if(!has_permission('main.channels.' . $row['cid'] . ".manage") 
-                && !has_permission('main.channels.' . $row['cid'] . ".write")
-                && !has_permission('main.channels.check_form')
-                && !has_permission('main.display.channels.check_the_form')) continue;
-            echo('<div class="window" onClick="window.location.href = \'?p=check_the_form&sid=' . $row['subid'] . '\';" style="cursor: pointer;">
+            while ($row = $db_query->fetch()) {
+                if (
+                    !has_permission('main.channels.' . $row['cid'] . ".manage")
+                    && !has_permission('main.channels.' . $row['cid'] . ".write")
+                    && !has_permission('main.channels.check_form')
+                    && !has_permission('main.display.channels.check_the_form')
+                ) {
+                    continue;
+                }
+                echo('<div class="window" onClick="window.location.href = \'?p=check_the_form&sid=' . $row['subid'] . '\';" style="cursor: pointer;">
 				<h2 class="window_title">' . htmlentities($row['title']) . '</h2><i style="font-size: 0.6vw; color: gray; margin-left: 5%; margin-top: -0.5vw; display: block;">' . __("Click, to start evaluating") . '</i>
 				<p style="margin-left: 5%;">
 					<i class=\'fas fa-user\'></i>&nbsp;&nbsp;' . __("Author") . ': <b>' . $row['username'] . '</b><br />
@@ -217,17 +224,17 @@
 				</p>
 				<br />
 				</div>');
-            $count++;
-        }
-        if ($count == 0) {
-            echo('
+                $count++;
+            }
+            if ($count == 0) {
+                echo('
 				<div style="margin-left: auto; margin-right: auto; margin-top: 5vmax; text-align: center; display: flex; flex-direction: column; justify-content: cetner; width: 30%; padding: 3vmax; background-color: var(--container-bg); box-shadow: 0 0 0.1vmax 0.2vmax var(--container-hover-bg); border-radius: 1vw;">
 					<i class="fa fa-hourglass-3" style="font-size: 7vmax; margin: auto;"></i>
 					<center style="margin-top: 2vmax; user-select: none;"><i>' . __("There's nothing here yet!") . '</i></center>
 				</div>
 				');
-        }
-        ?>
+            }
+            ?>
     </div>
 </div>
 <br />

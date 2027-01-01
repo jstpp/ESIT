@@ -44,7 +44,7 @@ function process_resource(
     array $allowed_types,
     int $rid,
     string $org_link
-): string {
+): string|false {
     try {
         if (!validate_uploaded_file($file, $allowed_types)) {
             throw new Exception("Invalid file");
@@ -53,7 +53,7 @@ function process_resource(
             throw new Exception("Invalid resource ID");
         }
         if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
-            return "";
+            return false;
         }
 
         $directory = 'portal/resources/' . $rid;
@@ -64,14 +64,14 @@ function process_resource(
         $file_type = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         $target_file = "$directory/$rid.$file_type";
         if (StorageHandler::exists($target_file) || !StorageHandler::upload($file['tmp_name'], $target_file)) {
-            return "";
+            return false;
         }
 
         $target_file = $org_link . "/include/resources/$rid/$rid.$file_type";
         return $target_file;
     } catch (Throwable $t) {
         extended_exception_handler($t);
-        return "";
+        return false;
     }
 }
 
@@ -96,9 +96,10 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
     try {
         if ($_GET['mode'] == "quests") {
             $i = 1;
-            $pdo->beginTransaction();
             while (isset($_FILES['quest_file_' . $i]) and isset($_POST['quest_name_' . $i])) {
+                $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['quest_file_' . $i], $pdf_types)) {
+                    if $pdo->inTransaction() $pdo->rollBack();
                     $i++;
                     continue;
                 }
@@ -106,21 +107,24 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $db_query->execute(['rname' => $_POST['quest_name_' . $i], 'rpath' => '-']);
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['quest_file_' . $i], $pdf_types, $resource_id, get_misc_value('general_url'));
-                if (strlen($resource_path) < 2) {
+                if (!$resource_path || strlen($resource_path) < 2) {
+                    if $pdo->inTransaction() $pdo->rollBack();
                     $i++;
                     continue;
                 }
                 $is_actual = (isset($_POST['is_actual_' . $i])) ? 1 : 0;
                 $db_query = $pdo->prepare('UPDATE PORTAL_RESOURCES SET resource_path=:rpath, is_actual=:ia WHERE RESOURCE_ID=:rid');
                 $db_query->execute(['rid' => $resource_id, 'rpath' => $resource_path, 'ia' => $is_actual]);
+
+                $pdo->commit();
                 $i++;
             }
-            $pdo->commit();
         } elseif ($_GET['mode'] == "docs") {
             $i = 1;
-            $pdo->beginTransaction();
             while (isset($_FILES['document_file_' . $i]) and isset($_POST['document_name_' . $i])) {
+                $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['document_file_' . $i], $pdf_types)) {
+                    if $pdo->inTransaction() $pdo->rollBack();
                     $i++;
                     continue;
                 }
@@ -128,21 +132,23 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $db_query->execute(['rname' => $_POST['document_name_' . $i], 'rpath' => '-']);
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['document_file_' . $i], $pdf_types, $resource_id, $org_link);
-                if (strlen($resource_path) < 2) {
+                if (!$resource_path || strlen($resource_path) < 2) {
+                    if $pdo->inTransaction() $pdo->rollBack();
                     $i++;
                     continue;
                 }
 
                 $db_query = $pdo->prepare('UPDATE PORTAL_RESOURCES SET resource_path=:rpath WHERE RESOURCE_ID=:rid');
                 $db_query->execute(['rpath' => $resource_path, 'rid' => $resource_id]);
+                $pdo->commit();
                 $i++;
             }
-            $pdo->commit();
         } elseif ($_GET['mode'] == "logo") {
             $i = 1;
-            $pdo->beginTransaction();
             while (isset($_FILES['logo_file_' . $i]) and isset($_POST['logo_name_' . $i]) and isset($_POST['logo_href_' . $i])) {
+                $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['logo_file_' . $i], $image_types)) {
+                    if $pdo->inTransaction() $pdo->rollBack();
                     $i++;
                     continue;
                 }
@@ -150,12 +156,17 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $db_query->execute(['rname' => $_POST['logo_name_' . $i], 'rpath' => '-', 'rcomment' => $_POST['logo_href_' . $i]]);
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['logo_file_' . $i], $image_types, $resource_id, get_misc_value('general_url'));
+                if (!$resource_path || strlen($resource_path) < 2) {
+                    if $pdo->inTransaction() $pdo->rollBack();
+                    $i++;
+                    continue;
+                }
 
                 $db_query = $pdo->prepare('UPDATE PORTAL_RESOURCES SET resource_path=:rpath WHERE RESOURCE_ID=:rid');
                 $db_query->execute(['rpath' => $resource_path, 'rid' => $resource_id]);
+                $pdo->commit();
                 $i++;
             }
-            $pdo->commit();
         } elseif ($_GET['mode'] == "terms") {
             $pdo->beginTransaction();
             $db_query = $pdo->prepare('DELETE FROM TERMS');

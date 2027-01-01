@@ -232,7 +232,7 @@ if ($row = $db_query->fetch()) {
 <form id="channel_follow_form" method="POST" action="process.php?r=follow_channel&id=<?php echo(filter_var($_GET['id'], FILTER_VALIDATE_INT)); ?>">
     <input name="csrf_token" type="hidden" value="<?php echo($_SESSION['CSRF_TOKEN']); ?>" />
     <a onClick="document.getElementById('channel_follow_form').submit();" class="follow_box">
-        <i class="far fa-bell"></i>&nbsp;<?php echo((check_follow($_GET['id'], $_SESSION['AUTH_ID'])) ? __('Unfollow') : __('Follow')); ?>&nbsp;
+        <i class="far fa-bell"></i>&nbsp;<?php echo((ContentManager::check_follow($_GET['id'], $_SESSION['AUTH_ID'])) ? __('Unfollow') : __('Follow')); ?>&nbsp;
     </a>
 </form>
 <br />
@@ -369,31 +369,31 @@ if (
                                 while ($row = $db_query->fetch()) {
                                     switch ($row['type']) {
                                         case 1:
-                                            $contenttype = content_type_identification('alg');
+                                            $contenttype = ContentManager::content_type_identification('alg');
                                             break;
                                         case 2:
-                                            $contenttype = content_type_identification('ctf');
+                                            $contenttype = ContentManager::content_type_identification('ctf');
                                             break;
                                         case 3:
-                                            $contenttype = content_type_identification('och');
+                                            $contenttype = ContentManager::content_type_identification('och');
                                             break;
                                         case 4:
-                                            $contenttype = content_type_identification('mch');
+                                            $contenttype = ContentManager::content_type_identification('mch');
                                             break;
                                         case 5:
-                                            $contenttype = content_type_identification('opn');
+                                            $contenttype = ContentManager::content_type_identification('opn');
                                             break;
                                         case 6:
-                                            $contenttype = content_type_identification('vid');
+                                            $contenttype = ContentManager::content_type_identification('vid');
                                             break;
                                         case 7:
-                                            $contenttype = content_type_identification('art');
+                                            $contenttype = ContentManager::content_type_identification('art');
                                             break;
                                         case 8:
-                                            $contenttype = content_type_identification('dbt');
+                                            $contenttype = ContentManager::content_type_identification('dbt');
                                             break;
                                         default:
-                                            $contenttype = content_type_identification('unk');
+                                            $contenttype = ContentManager::content_type_identification('unk');
                                             break;
                                     }
                                     if ($row['type'] <= 5 || $row['type'] == 8) {
@@ -419,7 +419,7 @@ if (
 															' . ($row['maxattempts'] - $ctx['attempts']) . ' ' . __("attempts") . '
 														</div>
 														<div class="channel_content_block_stars" style="background-color: ' . $contenttype['color'] . '">
-															<i class="far fa-star"></i>&nbsp;' . max(count_content_stars($row['CONTENT_ID']), 0) . '
+															<i class="far fa-star"></i>&nbsp;' . max(ContentManager::count_content_stars($row['CONTENT_ID']), 0) . '
 														</div>');
                                         if (strtotime($row['result_publish_time']) < strtotime("now")) {
                                             echo('<div class="channel_content_block_progress">
@@ -437,7 +437,7 @@ if (
 													<b class="channel_content_block_title_text">#' . $row['CONTENT_ID'] . '&nbsp;&nbsp;' . htmlentities($row['title']) . '</b>
 													<div class="channel_content_block_element_details">
 														<div class="channel_content_block_stars" style="background-color: ' . $contenttype['color'] . '">
-															<i class="far fa-star"></i>&nbsp;' . max(count_content_stars($row['CONTENT_ID']), 0) . '
+															<i class="far fa-star"></i>&nbsp;' . max(ContentManager::count_content_stars($row['CONTENT_ID']), 0) . '
 														</div>');
                                         echo('</div>
 												</div>

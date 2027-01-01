@@ -56,12 +56,12 @@ if (!isset($pdo)) {
             exit;
         }
         http_response_code(404);
-    } catch (Throwable $e) {
+    } catch (Throwable $t) {
         if (!headers_sent()) {
             header_remove('Content-Length');
             http_response_code(503);
         }
-        error_log('Public storage: ' . get_class($e));
+        extended_exception_handler($t);
     }
     exit;
 }
@@ -88,6 +88,7 @@ if (
     !($publish_time < strtotime("now")
         || is_logged_in() && has_permission('main.display.all_resources')
         || is_logged_in() && $problem_data['author_id'] == $_SESSION['AUTH_ID'])
+    || !ContentAccessHandler::checkProblemsetAvailability($problem_data['problemset'], $pdo)['is_available']
 ) {
     http_response_code(404);
     die("Resource not found.");

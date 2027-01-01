@@ -3,7 +3,7 @@
     use PhpAmqpLib\Connection\AMQPStreamConnection;
     use PhpAmqpLib\Message\AMQPMessage;
 
-    $ident = content_type_identification('dbt');
+    $ident = ContentManager::content_type_identification('dbt');
     $sid = (filter_var($_GET['sid'] ?? 0, FILTER_VALIDATE_INT) > 0) ? $_GET['sid'] : 0;
 if ($sid <= 0) {
     kick();
@@ -18,6 +18,9 @@ if (has_permission('main.display.all_results')) {
 }
 
     $row = $db_query->fetch();
+if (!$row) {
+    kick();
+}
 
 if (strtotime($row['result_publish_time']) < strtotime("now")) {
     if ($row['is_in_dlq'] == 1) {

@@ -3,6 +3,17 @@
     require_once('../app/modules/composer/vendor/autoload.php');
     use MincDev\OtpAuth\OtpAuthenticator;
 
+function regenerate_csrf_token(): bool
+{
+    try {
+        $_SESSION['CSRF_TOKEN'] = bin2hex(random_bytes(32));
+    } catch (Throwable $t) {
+        extended_exception_handler($t);
+        return false;
+    }
+    return true;
+}
+
 if (isset($_SESSION['AUTH_ID']) && isset($_POST['auth_otp_code'])) {
     $otp = new OtpAuthenticator();
 

@@ -60,7 +60,7 @@
 <form id="content_star_form" method="POST" action="process.php?r=star_content&id=<?php echo($problemid); ?>">
     <input name="csrf_token" type="hidden" value="<?php echo($_SESSION['CSRF_TOKEN']); ?>" />
     <a onClick="document.getElementById('content_star_form').submit();" class="star_box">
-        <i class="far fa-star"></i>&nbsp;<?php echo((check_star($_GET['id'], $_SESSION['AUTH_ID'])) ? __('Unstar') : __('Star')); ?>&nbsp;
+        <i class="far fa-star"></i>&nbsp;<?php echo((ContentManager::check_star($_GET['id'], $_SESSION['AUTH_ID'])) ? __('Unstar') : __('Star')); ?>&nbsp;
     </a>
 </form>
 

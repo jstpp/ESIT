@@ -63,7 +63,9 @@ if ($is_https) {
     include_once(__DIR__ . "/interfaces/PluginInterface.php");
     include_once(__DIR__ . "/handlers/StorageHandler.php");
     include_once(__DIR__ . "/handlers/ContentAccessHandler.php");
+    include_once(__DIR__ . "/handlers/NetworkingHandler.php");
     include_once(__DIR__ . "/handlers/PluginManager.php");
+    include_once(__DIR__ . "/handlers/ContentManager.php");
 
     ###############################################
     #            database connection              #
@@ -367,51 +369,6 @@ if ($is_https) {
         }
     }
 
-    function net_check_if_trusted(): bool
-    {
-        $allowed = json_decode(
-            get_misc_value('general_workers_allowed_addr'),
-            true
-        );
-
-        if (!is_array($allowed)) {
-            return false;
-        }
-
-        $ip = get_real_client_ip();
-
-        foreach ($allowed as $pattern) {
-            if ($ip === $pattern) {
-                return true;
-            }
-
-            if (fnmatch($pattern, $ip)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    function get_real_client_ip(): string
-    {
-        $remote_addr = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-
-        if (!in_array($remote_addr, json_decode(get_misc_value('general_trusted_proxies'), true), true)) {
-            return $remote_addr;
-        }
-        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-            $client_ip = trim($ips[0]);
-
-            if (filter_var($client_ip, FILTER_VALIDATE_IP)) {
-                return $client_ip;
-            }
-        }
-
-        return $remote_addr;
-    }
-
     function load_img_input(
         ?array $img = null,
         ?string $target_root_dir = null
@@ -433,7 +390,7 @@ if ($is_https) {
             || !isset($img['tmp_name'])
             || $img['error'] !== UPLOAD_ERR_OK
         ) {
-            log_insert('debug', get_real_client_ip(), 'load_img_input(): File upload/read unsuccessful', 'load_img_input(): File upload/read unsuccessful');
+            log_insert('debug', NetworkingHandler::get_real_client_ip(), 'load_img_input(): File upload/read unsuccessful', 'load_img_input(): File upload/read unsuccessful');
             return $placeholder;
         }
 
@@ -447,7 +404,7 @@ if ($is_https) {
         }
 
         if (!isset($img, $target_root_dir)) {
-            log_insert('debug', get_real_client_ip(), 'load_img_input(): Improper filename or path', 'load_img_input(): Improper filename or path');
+            log_insert('debug', NetworkingHandler::get_real_client_ip(), 'load_img_input(): Improper filename or path', 'load_img_input(): Improper filename or path');
             return $placeholder;
         }
 
@@ -460,7 +417,7 @@ if ($is_https) {
                 || ($img["size"] > 20000000 || filesize($img["tmp_name"]) > 20000000)
                 || !array_key_exists($mime_type, $allowed_types)
             ) {
-                log_insert('debug', get_real_client_ip(), 'load_img_input(): Improper file format', 'load_img_input(): Improper file format');
+                log_insert('debug', NetworkingHandler::get_real_client_ip(), 'load_img_input(): Improper file format', 'load_img_input(): Improper file format');
                 return $placeholder;
             }
 
@@ -472,7 +429,7 @@ if ($is_https) {
                 || StorageHandler::exists($target_file)
                 || !StorageHandler::upload($img["tmp_name"], $target_file)
             ) {
-                log_insert('debug', get_real_client_ip(), 'load_img_input(): File moving unsuccessful', 'load_img_input(): File moving unsuccessful');
+                log_insert('debug', NetworkingHandler::get_real_client_ip(), 'load_img_input(): File moving unsuccessful', 'load_img_input(): File moving unsuccessful');
                 return $placeholder;
             }
         } catch (Throwable $t) {
@@ -530,41 +487,6 @@ if ($is_https) {
         ];
     }
 
-    function content_type_identification(string $type): array
-    {
-        $problem_types = [
-            'alg'     => ['full_name' => __('Algorithmic task'), 'icon' => 'fas fa-file-code', 'color' => 'rgba(0, 121, 250, 1)'],
-            'ctf'     => ['full_name' => __('Capture The Flag'), 'icon' => 'fa-solid fa-flag', 'color' => 'rgba(208, 72, 72, 1)'],
-            'och'     => ['full_name' => __('Single choice'), 'icon' => 'fa fa-check-square', 'color' => 'rgb(1, 120, 84)'],
-            'mch'     => ['full_name' => __('Multiple choice'), 'icon' => 'fa fa-check-square', 'color' => 'rgb(218, 98, 6)'],
-            'opn'     => ['full_name' => __('Open-ended'), 'icon' => 'fa fa-pencil-square', 'color' => 'rgba(69, 47, 165, 1)'],
-            'dbt'     => ['full_name' => __('Database task'), 'icon' => 'fas fa-database', 'color' => 'rgb(183, 147, 0)'],
-            'vid'     => ['full_name' => __('Video'), 'icon' => 'fas fa-play', 'color' => 'rgb(165, 47, 165)'],
-            'art'     => ['full_name' => __('Article'), 'icon' => 'fas fa-book-open', 'color' => 'rgb(110, 67, 14)'],
-            'unk'     => ['full_name' => __('Unknown'), 'icon' => 'fas fa-bug', 'color' => 'rgba(120, 120, 120, 1)']
-        ];
-
-        return $problem_types[$type] ?? [];
-    }
-
-    function api_rate_limit_tick(
-        int $limit,
-        int $time_range,
-        string $name = "default"
-    ): bool {
-        global $redis;
-
-        $ip = get_real_client_ip();
-        $key = "rate_limit_" . $name . "_" . $ip;
-
-        $count = $redis->incr($key);
-
-        if ($count === 1) {
-            $redis->expire($key, $time_range);
-        }
-
-        return $count <= $limit;
-    }
 
     function import_user_settings(): array
     {
@@ -575,122 +497,6 @@ if ($is_https) {
         $user = $db_query->fetch();
 
         return $user ?? [];
-    }
-
-    function count_channel_followers(int $channel_id): int
-    {
-        global $pdo;
-
-        $db_query = $pdo->prepare('SELECT COUNT(*) AS count FROM FOLLOWS WHERE channel_id=:cid');
-        $db_query->execute(['cid' => $channel_id]);
-        $count = $db_query->fetch()['count'];
-
-        return $count ?? 0;
-    }
-
-    function count_content_stars(int $content_id): int
-    {
-        global $pdo;
-
-        $db_query = $pdo->prepare('SELECT COUNT(*) AS count FROM STARS WHERE content_id=:cid');
-        $db_query->execute(['cid' => $content_id]);
-        $count = $db_query->fetch()['count'];
-
-        return $count ?? 0;
-    }
-
-    function check_star(
-        int $content_id,
-        $user_id
-    ): bool {
-        global $pdo;
-
-        $db_query = $pdo->prepare('SELECT COUNT(*) AS count FROM STARS WHERE content_id=:cid AND user_id=:uid');
-        $db_query->execute(['cid' => $content_id, 'uid' =>  $user_id]);
-        $count = $db_query->fetch()['count'];
-
-        return ($count > 0) ? true : false;
-    }
-
-    function check_follow(
-        int $channel_id,
-        $user_id
-    ): bool {
-        global $pdo;
-
-        $db_query = $pdo->prepare('SELECT COUNT(*) AS count FROM FOLLOWS WHERE channel_id=:cid AND user_id=:uid');
-        $db_query->execute(['cid' => $channel_id, 'uid' =>  $user_id]);
-        $count = $db_query->fetch()['count'];
-
-        return ($count > 0) ? true : false;
-    }
-
-    function regenerate_csrf_token(): bool
-    {
-        try {
-            $_SESSION['CSRF_TOKEN'] = bin2hex(random_bytes(32));
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
-            return false;
-        }
-        return true;
-    }
-
-    function generate_recovery_token(string $mail): string
-    {
-        global $pdo;
-
-        try {
-            if (strlen(trim($mail)) < 2) {
-                throw new Exception("Password recovery: incorrect mail format.");
-            }
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
-            return "";
-        }
-
-        $token = password_hash($mail . bin2hex(random_bytes(32)), PASSWORD_ARGON2ID);
-
-        try {
-            $db_query = $pdo->prepare('INSERT INTO PASSWORD_RECOVERY (token, mail) VALUES (:token, :mail)');
-            $db_query->execute(['token' => $token, 'mail' => $mail]);
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
-            return "";
-        }
-
-        return $token;
-    }
-
-    function verify_recovery_token(
-        string $mail,
-        string $token
-    ): bool {
-        global $pdo;
-
-        try {
-            if (strlen(trim($mail)) < 2) {
-                throw new Exception("Password recovery: incorrect mail format.");
-            }
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
-            return false;
-        }
-
-        try {
-            $db_query = $pdo->prepare('SELECT * FROM PASSWORD_RECOVERY WHERE token=:token AND mail=:mail AND expiration_time > CURRENT_TIMESTAMP()');
-            $db_query->execute(['token' => $token, 'mail' => $mail]);
-            if ($row = $db_query->fetch()) {
-                $db_query = $pdo->prepare('DELETE FROM PASSWORD_RECOVERY WHERE token=:token AND mail=:mail AND expiration_time > CURRENT_TIMESTAMP()');
-                $db_query->execute(['token' => $token, 'mail' => $mail]);
-                return true;
-            }
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
-            return false;
-        }
-
-        return false;
     }
 
 

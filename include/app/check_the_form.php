@@ -16,13 +16,14 @@ if (!isset($_GET['sid'])) {
     $db_query->execute(['sid' => $_GET['sid']]);
     $row = $db_query->fetch();
 
-    if (!has_permission('main.display.channels.check_the_form')
-        && !has_permission('main.channels.' . $row['channel_id'] . ".manage") 
-        && !has_permission('main.channels.' . $row['channel_id'] . ".write")) 
-    {
+    if (
+        !has_permission('main.display.channels.check_the_form')
+        && !has_permission('main.channels.' . $row['channel_id'] . ".manage")
+        && !has_permission('main.channels.' . $row['channel_id'] . ".write")
+    ) {
         kick();
     }
-?>
+    ?>
 
 <script>
     MathJax = {

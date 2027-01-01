@@ -18,8 +18,10 @@ COPY ./public /www/esit/public
 RUN chown -R esit-user:esit-group /www/esit/public/*
 
 COPY ./public/portal/sites /www/esit/public
-RUN sed -i "s|include('include/elements/\([^']*\.html\)')|echo StorageHandler::get('portal/page_blocks/\1')|g" \
-    /www/esit/public/index.php /www/esit/public/faq.php /www/esit/public/kontakt.php
+RUN sed -Ei "s|include[[:space:]]*\(?[[:space:]]*['\"]include/elements/([a-z_]+\.html)['\"][[:space:]]*\)?[[:space:]]*;|echo StorageHandler::get('portal/page_blocks/\1');|g" \
+    /www/esit/public/index.php \
+    /www/esit/public/faq.php \
+    /www/esit/public/kontakt.php
 COPY ./public/portal/css /www/esit/public/include/css
 COPY ./public/portal/include /www/esit/public/include
 #COPY ./public/portal/elements /www/esit/public/include/elements

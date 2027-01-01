@@ -125,13 +125,13 @@ if ($isfound != 1) {
     <div class="window" id="content_type_select_window">
         <h2 style="margin-left: 2.5%;"><?php echo(__("Choose content type")); ?></h1>
         <div id="content_type_select_flexbox" style="margin: 2.5%; display: flex; flex-wrap: wrap; gap: 0.5vmax;">
-            <div class="content_type_select_flexbox_option" onClick="validate_data(); typeSelect(6);" style="background-color: <?php print(content_type_identification('vid')['color']); ?>;">
-                <h3><?php print(content_type_identification('vid')['full_name']); ?></h3><br />
-                <i class="<?php print(content_type_identification('vid')['icon']); ?>" style="color: rgba(0, 0, 0, 0.2);"></i>
+            <div class="content_type_select_flexbox_option" onClick="validate_data(); typeSelect(6);" style="background-color: <?php print(ContentManager::content_type_identification('vid')['color']); ?>;">
+                <h3><?php print(ContentManager::content_type_identification('vid')['full_name']); ?></h3><br />
+                <i class="<?php print(ContentManager::content_type_identification('vid')['icon']); ?>" style="color: rgba(0, 0, 0, 0.2);"></i>
             </div>
-            <div class="content_type_select_flexbox_option" onClick="validate_data(); typeSelect(7);" style="background-color: <?php print(content_type_identification('art')['color']); ?>;">
-                <h3><?php print(content_type_identification('art')['full_name']); ?></h3><br />
-                <i class="<?php print(content_type_identification('art')['icon']); ?>" style="color: rgba(0, 0, 0, 0.2);"></i>
+            <div class="content_type_select_flexbox_option" onClick="validate_data(); typeSelect(7);" style="background-color: <?php print(ContentManager::content_type_identification('art')['color']); ?>;">
+                <h3><?php print(ContentManager::content_type_identification('art')['full_name']); ?></h3><br />
+                <i class="<?php print(ContentManager::content_type_identification('art')['icon']); ?>" style="color: rgba(0, 0, 0, 0.2);"></i>
             </div>
         </div>
     </div>

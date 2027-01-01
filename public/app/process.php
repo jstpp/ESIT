@@ -22,7 +22,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'verify_ctf'                => ['mode' => 'interactive', 'permission' => 'main.verify_ctf', 'path' => 'app/problems/verify_ctf_script.php', 'csrf_token_required' => true],
         'verify_test'               => ['mode' => 'interactive', 'permission' => 'main.verify_test', 'path' => 'app/problems/verify_test_answers.php', 'csrf_token_required' => true],
         'save_form'                 => ['mode' => 'interactive', 'permission' => 'main.save_form', 'path' => 'app/problems/save_form_script.php', 'csrf_token_required' => true],
-        'check_form'                => ['mode' => 'interactive', 'permission' => 'main.channels.check_form', 'path' => 'app/problems/check_form_script.php', 'csrf_token_required' => true],
+        'check_form'                => ['mode' => 'interactive', 'permission' => 'main.channels.%', 'path' => 'app/problems/check_form_script.php', 'csrf_token_required' => true],
         'settings_appearance'       => ['mode' => 'interactive', 'permission' => 'main.settings_appearance', 'path' => 'app/settings/settings_appearance.php', 'csrf_token_required' => true],
         'delete_account'            => ['mode' => 'interactive', 'permission' => 'main.delete_own_account', 'path' => 'app/user_management/delete_own_account.php', 'csrf_token_required' => true],
         'save_otp'                  => ['mode' => 'interactive', 'permission' => 'main.save_otp', 'path' => 'app/settings/save_otp.php', 'csrf_token_required' => true],
@@ -38,8 +38,8 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'create_channel'            => ['mode' => 'interactive', 'permission' => 'main.channels.create_channel', 'path' => 'app/channels/create_channel.php', 'csrf_token_required' => true],
         'archive_channel'           => ['mode' => 'interactive', 'permission' => 'main.channels.archive_channel', 'path' => 'app/channels/archive_channel.php', 'required' => ['cid'], 'csrf_token_required' => true],
         'create_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.create_problemset', 'path' => 'app/channels/create_problemset.php', 'required' => ['cid'], 'csrf_token_required' => true],
-        'modify_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.modify_problemset', 'path' => 'app/channels/modify_problemset.php', 'required' => ['sid'], 'csrf_token_required' => true],
-        'update_channel_layout'     => ['mode' => 'non-interactive', 'permission' => 'main.channels.update_channel_layout', 'path' => 'app/channels/update_channel_layout.php', 'required' => ['cid'], 'csrf_token_required' => true],
+        'modify_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.%', 'path' => 'app/channels/modify_problemset.php', 'required' => ['sid'], 'csrf_token_required' => true],
+        'update_channel_layout'     => ['mode' => 'non-interactive', 'permission' => 'main.channels.%', 'path' => 'app/channels/update_channel_layout.php', 'required' => ['cid'], 'csrf_token_required' => true],
         'download_plugin'           => ['mode' => 'interactive', 'permission' => 'main.download_plugin', 'path' => 'app/plugins/download_plugin.php', 'csrf_token_required' => true],
         'change_password'           => ['mode' => 'interactive', 'permission' => 'main.change_password', 'path' => 'app/settings/change_password.php', 'csrf_token_required' => true],
         'diag_server_resources'     => ['mode' => 'non-interactive', 'permission' => 'main.diag_server_resources', 'path' => 'diagnostics/resources.php', 'csrf_token_required' => false],
@@ -93,13 +93,13 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         case 'content-delivery':
             break;
         case 'public':
-            if (!api_rate_limit_tick(120, 600)) {
+            if (!NetworkingHandler::api_rate_limit_tick(120, 600)) {
                 header('HTTP/1.1 429 Too Many Requests');
                 die;
             }
             break;
         case 'register':
-            if (!api_rate_limit_tick(120, 600, "register")) {
+            if (!NetworkingHandler::api_rate_limit_tick(120, 600, "register")) {
                 header('HTTP/1.1 429 Too Many Requests');
                 die;
             }
@@ -111,7 +111,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
             }
             break;
         case 'worker-api':
-            if (!net_check_if_trusted()) {
+            if (!NetworkingHandler::net_check_if_trusted()) {
                 kick();
             }
             break;
@@ -140,7 +140,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
 
     if (boolval(get_misc_value('plugin_debugging'))) {
         $time = (hrtime(true) - $start_time) / 1e9;
-        $ip = get_real_client_ip();
+        $ip = NetworkingHandler::get_real_client_ip();
         log_insert(
             'debug',
             $ip,

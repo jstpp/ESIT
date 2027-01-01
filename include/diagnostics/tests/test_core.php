@@ -1,6 +1,6 @@
 <?php
 
-    # get_misc_value() & net_check_if_trusted():
+    # get_misc_value() & NetworkingHandler::net_check_if_trusted():
 try {
     $temp = get_misc_value('general_url');
 } catch (Throwable $t) {
@@ -46,15 +46,15 @@ try {
     ]);
 }
 
-    # net_check_if_trusted() & get_real_client_ip():
+    # NetworkingHandler::net_check_if_trusted() & NetworkingHandler::get_real_client_ip():
 try {
-    $temp = net_check_if_trusted();
+    $temp = NetworkingHandler::net_check_if_trusted();
 
     $allowed = json_decode(
         get_misc_value('general_workers_allowed_addr'),
         true
     );
-    $ip = get_real_client_ip();
+    $ip = NetworkingHandler::get_real_client_ip();
     $status = false;
 
     foreach ($allowed as $pattern) {
@@ -78,7 +78,7 @@ try {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "net_check_if_trusted() or get_real_client_ip() doesn't work as expected!"
+        "content" => "NetworkingHandler::net_check_if_trusted() or NetworkingHandler::get_real_client_ip() doesn't work as expected!"
     ]);
 }
 
@@ -111,9 +111,9 @@ try {
     }
 }
 
-    # content_type_identification():
+    # ContentManager::content_type_identification():
 try {
-    $temp = content_type_identification('unk')['icon'];
+    $temp = ContentManager::content_type_identification('unk')['icon'];
     if ($temp != "fas fa-bug") {
         throw new Exception();
     }
@@ -121,15 +121,15 @@ try {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "content_type_identification() doesn't work as expected!"
+        "content" => "ContentManager::content_type_identification() doesn't work as expected!"
     ]);
 }
 
-    # api_rate_limit_tick():
+    # NetworkingHandler::api_rate_limit_tick():
 try {
-    $temp = api_rate_limit_tick(1, 1, "diagnostics");
-    $temp = api_rate_limit_tick(1, 1, "diagnostics");
-    $temp = api_rate_limit_tick(1, 1, "diagnostics");
+    $temp = NetworkingHandler::api_rate_limit_tick(1, 1, "diagnostics");
+    $temp = NetworkingHandler::api_rate_limit_tick(1, 1, "diagnostics");
+    $temp = NetworkingHandler::api_rate_limit_tick(1, 1, "diagnostics");
     if ($temp !== false) {
         throw new Exception();
     }
@@ -137,7 +137,7 @@ try {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "api_rate_limit_tick() doesn't work as expected!"
+        "content" => "NetworkingHandler::api_rate_limit_tick() doesn't work as expected!"
     ]);
 }
 
@@ -151,7 +151,7 @@ try {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "content_type_identification() doesn't work as expected!"
+        "content" => "ContentManager::content_type_identification() doesn't work as expected!"
     ]);
 }
 

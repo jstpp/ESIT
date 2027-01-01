@@ -421,31 +421,31 @@
 
                     switch ($row['type']) {
                         case 1:
-                            $problem = content_type_identification('alg');
+                            $problem = ContentManager::content_type_identification('alg');
                             $resultdest = "algresult";
                             break;
                         case 2:
-                            $problem = content_type_identification('ctf');
+                            $problem = ContentManager::content_type_identification('ctf');
                             $resultdest = "ctfresult";
                             break;
                         case 3:
-                            $problem = content_type_identification('och');
+                            $problem = ContentManager::content_type_identification('och');
                             $resultdest = "testresult";
                             break;
                         case 4:
-                            $problem = content_type_identification('mch');
+                            $problem = ContentManager::content_type_identification('mch');
                             $resultdest = "testresult";
                             break;
                         case 5:
-                            $problem = content_type_identification('opn');
+                            $problem = ContentManager::content_type_identification('opn');
                             $resultdest = "formresult";
                             break;
                         case 8:
-                            $problem = content_type_identification('dbt');
+                            $problem = ContentManager::content_type_identification('dbt');
                             $resultdest = "dbtresult";
                             break;
                         default:
-                            $problem = content_type_identification('unk');
+                            $problem = ContentManager::content_type_identification('unk');
                             break;
                     }
 

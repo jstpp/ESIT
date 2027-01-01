@@ -12,7 +12,11 @@ if (has_permission('main.display.all_results')) {
 }
 
     $row = $db_query->fetch();
-    $ident = ($row['type'] == 4) ? content_type_identification('mch') : content_type_identification('och');
+if (!$row) {
+    kick();
+}
+
+    $ident = ($row['type'] == 4) ? ContentManager::content_type_identification('mch') : ContentManager::content_type_identification('och');
     $questions = array();
 
     $db_query = $pdo->prepare('SELECT * FROM TEST_QUESTIONS WHERE problem_id=:pid');

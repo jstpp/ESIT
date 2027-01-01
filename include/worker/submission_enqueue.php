@@ -8,7 +8,7 @@ if (!is_logged_in()) {
     kick();
 }
 
-if (!api_rate_limit_tick(1200, 300, "send_solutions")) {
+if (!NetworkingHandler::api_rate_limit_tick(1200, 300, "send_solutions")) {
     header('HTTP/1.1 429 Too Many Requests');
     die;
 }
@@ -97,6 +97,7 @@ try {
         $uid = $_SESSION['AUTH_ID'];
         $sendtext = $_POST['sendtext'];
     }
+
     switch ($submission_lang ?? null) {
         case "cpp":
         case "py":
@@ -119,6 +120,7 @@ try {
 
     $submission_type = "normal";
     $submission_mode = 1;
+
 if (isset($_GET['mode'])) {
     if ($_GET['mode'] == "silent" && has_permission('main.solutions.exec.silent')) {
         $submission_type = "silent";
@@ -127,6 +129,10 @@ if (isset($_GET['mode'])) {
         $submission_type = "recheck";
         $submission_mode = 3;
     }
+}
+
+if ((bool)$sid !== ($submission_mode === 3)) {
+    kick();
 }
 
 try {

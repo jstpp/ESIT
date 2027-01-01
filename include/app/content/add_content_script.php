@@ -120,7 +120,7 @@ switch ($_POST['content_type']) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (file_exists(StorageHandler::contentDir('video', $content_id))) {
+            if (StorageHandler::isDirectory(StorageHandler::contentDir('video', $content_id))) {
                 StorageHandler::deleteDirectory(StorageHandler::contentDir('video', $content_id));
             }
             extended_exception_handler($t);
@@ -138,7 +138,7 @@ switch ($_POST['content_type']) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (file_exists(StorageHandler::contentDir('video', $content_id))) {
+            if (StorageHandler::isDirectory(StorageHandler::contentDir('video', $content_id))) {
                 StorageHandler::deleteDirectory(StorageHandler::contentDir('video', $content_id));
             }
             extended_exception_handler($t);

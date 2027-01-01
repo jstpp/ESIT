@@ -245,7 +245,11 @@ if (!is_logged_in()) {
     <br />
 </div>
 
-<?php } else { ?>
+    <?php
+} else {
+    if (get_org()['role'] === "leader") {
+        ?>
+
 <dialog id="invitation_dialog" style="width: 30%;">
     <form id="org_invitation_form" method="POST" action="process.php?r=generate_invitation">
         <input type="hidden" name="csrf_token" value="<?= htmlentities($_SESSION['CSRF_TOKEN']) ?>">
@@ -282,8 +286,8 @@ if (!is_logged_in()) {
 
     <p id="no_invitations" hidden><?= __("No active invitations.") ?></p>
 
-    <?php
-        $db_query = $pdo->prepare('
+        <?php
+            $db_query = $pdo->prepare('
             SELECT *,
                 TIMESTAMPADD(SECOND, expires_after_n_secs, created_at) AS expires_at,
                 expires_after_n_usages - usages AS uses_left
@@ -295,8 +299,8 @@ if (!is_logged_in()) {
         ');
         $db_query->execute(['oid' => $org['ORG_ID']]);
 
-    while ($invitation = $db_query->fetch()) {
-        ?>
+        while ($invitation = $db_query->fetch()) {
+            ?>
         <div class="invitation_item" data-oid="<?= (int) $invitation['org_id'] ?>" hidden>
             <input type="text" class="forminput" value="<?= htmlentities($invitation['url']) ?>" onclick="this.select();" style="width: 98%;" readonly>
             <br />
@@ -308,7 +312,10 @@ if (!is_logged_in()) {
             <?= (int) $invitation['uses_left'] ?>
             </small>
         </div>
-    <?php } ?>
+            <?php
+        }
+    }
+    ?>
 
     <a class="button" onclick="document.getElementById('active_invitations_dialog').close();"><?= __("Close") ?></a>
     <script>
@@ -337,17 +344,17 @@ if (!is_logged_in()) {
                     <div style="min-width: 0; flex: 1;">
                         <span class="org_status <?= $org_verified ? 'verified' : 'pending' ?>">
                             <i class="fa <?= $org_verified ? 'fa-check-circle' : 'fa-clock' ?>" aria-hidden="true"></i>
-                            <?= htmlentities($org_verified ? __("Verified organization") : __("Awaiting verification")) ?>
+                        <?= htmlentities($org_verified ? __("Verified organization") : __("Awaiting verification")) ?>
                         </span>
                     </div>
-                    <?php
-                    if (get_org()['role'] === "leader") {
-                        ?>
+                <?php
+                if (get_org()['role'] === "leader") {
+                    ?>
                         <a class="button" style="text-align: center; margin-right: 0;" onclick="open_active_invitations_dialog(<?= (int) $org_id ?>);"><?= __('Invitations') ?></a>
                         <a class="button" style="margin-right: 0;" onclick="open_invitation_dialog(<?= (int) $org_id ?>);"><?= __('Invite') ?></a>
                         <?php
-                    }
-                    ?>
+                }
+                ?>
                 </div>
 
                 <p class="org_description"><?= htmlentities($org['organization_description'] !== '' ? $org['organization_description'] : __("No description.")) ?></p>

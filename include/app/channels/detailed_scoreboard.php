@@ -75,62 +75,71 @@ if ($row = $db_query->fetch()) {
                     $scores = array();
                     $temp_table_user_ids = array();
                     $temp_table_total_scores = array();
-                    $db_query = $pdo->prepare('SELECT CONTENT.* FROM CONTENT INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID INNER JOIN CHANNELS ON PROBLEMSETS.channel_id=CHANNELS.CHANNEL_ID WHERE CHANNELS.CHANNEL_ID=:cid AND result_publish_time<:currenttime1 AND CONTENT.publish_time<:currenttime2 ORDER BY CONTENT_ID DESC');
+                    $db_query = $pdo->prepare('SELECT CONTENT.* 
+                                               FROM CONTENT 
+                                               INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID 
+                                               INNER JOIN CHANNELS ON PROBLEMSETS.channel_id=CHANNELS.CHANNEL_ID 
+                                               WHERE CHANNELS.CHANNEL_ID=:cid 
+                                                AND result_publish_time<:currenttime1 
+                                                AND CONTENT.publish_time<:currenttime2 
+                                                AND CHANNELS.publish_time <= current_timestamp()
+                                                AND PROBLEMSETS.publish_time <= current_timestamp() 
+                                               ORDER BY CONTENT_ID DESC');
                     $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'currenttime1' => date("Y-m-d H:i:s", strtotime("now")), 'currenttime2' => date("Y-m-d H:i:s", strtotime("now"))]);
-                while ($row = $db_query->fetch()) {
-                    echo('<th>#' . $row['CONTENT_ID'] . '</th>');
-                    array_push($problem_array, $row['CONTENT_ID']);
-                }
-                    echo("</tr>");
-                foreach ($problem_array as $p) {
-                    $db_query = $pdo->prepare('SELECT SUBMISSIONS.user_id AS user_id, SUBMISSIONS.score AS score, SUBMISSIONS.score_percentage AS score_percentage, SUBMISSIONS.problem_id AS problem_id, USERS.username AS username, CONTENT.result_publish_time AS result_publish_time FROM SUBMISSIONS INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID WHERE SUBMISSIONS.problem_id=:pids AND CONTENT.result_publish_time<:currenttime AND SUBMISSIONS.mode IN (1, 3) ORDER BY SUBMISSIONS.problem_id DESC');
-                    $db_query->execute(['pids' => $p, 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
                     while ($row = $db_query->fetch()) {
-                        if (!isset($scores[$row['user_id']]['user_data']['username'])) {
-                            $scores[$row['user_id']]['user_data']['username'] = $row['username'];
-                            $scores[$row['user_id']]['user_data']['user_id'] = $row['user_id'];
-                            $scores[$row['user_id']]['user_data']['total_score'] = 0;
-                        }
-                        if (!isset($scores[$row['user_id']][$row['problem_id']]['score'])) {
-                            if ($row['score'] != -1) {
-                                $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
-                                $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
-                                $scores[$row['user_id']]['user_data']['total_score'] += $row['score'];
-                            }
-                        } else {
-                            if ($scores[$row['user_id']][$row['problem_id']]['score'] < $row['score']) {
-                                if ($row['score'] != -1) {
-                                    $scores[$row['user_id']]['user_data']['total_score'] += ($row['score'] - $scores[$row['user_id']][$row['problem_id']]['score']);
-                                }
-                                $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
-                                $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
-                            }
-                        }
+                        echo('<th>#' . $row['CONTENT_ID'] . '</th>');
+                        array_push($problem_array, $row['CONTENT_ID']);
                     }
-                }
-                foreach (array_keys($scores) as $u) {
-                    array_push($temp_table_total_scores, $scores[$u]['user_data']['total_score']);
-                    array_push($temp_table_user_ids, $scores[$u]['user_data']['user_id']);
-                }
-                    array_multisort($temp_table_total_scores, SORT_DESC, $temp_table_user_ids);
-                foreach ($temp_table_user_ids as $u) {
-                    if ($_SESSION['AUTH_ID'] == $u) {
-                        echo('<tr style="background-color: var(--highlight-color); font-weight: bold;">');
-                    } else {
-                        echo('<tr>');
-                    }
-                    echo('<td>' . $scores[$u]['user_data']['username'] . '</td>');
-                    echo('<td>' . $scores[$u]['user_data']['total_score'] . '</td>');
+                    echo("</tr>");
                     foreach ($problem_array as $p) {
-                        if (isset($scores[$u][$p]['score']) and (int)$scores[$u][$p]['score'] != -1) {
-                            echo('<td>' . $scores[$u][$p]['score'] . '</td>');
-                        } else {
-                            echo('<td>0</td>');
+                        $db_query = $pdo->prepare('SELECT SUBMISSIONS.user_id AS user_id, SUBMISSIONS.score AS score, SUBMISSIONS.score_percentage AS score_percentage, SUBMISSIONS.problem_id AS problem_id, USERS.username AS username, CONTENT.result_publish_time AS result_publish_time FROM SUBMISSIONS INNER JOIN USERS ON SUBMISSIONS.user_id=USERS.USER_ID INNER JOIN CONTENT ON SUBMISSIONS.problem_id=CONTENT.CONTENT_ID WHERE SUBMISSIONS.problem_id=:pids AND CONTENT.result_publish_time<:currenttime AND SUBMISSIONS.mode IN (1, 3) ORDER BY SUBMISSIONS.problem_id DESC');
+                        $db_query->execute(['pids' => $p, 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
+                        while ($row = $db_query->fetch()) {
+                            if (!isset($scores[$row['user_id']]['user_data']['username'])) {
+                                $scores[$row['user_id']]['user_data']['username'] = $row['username'];
+                                $scores[$row['user_id']]['user_data']['user_id'] = $row['user_id'];
+                                $scores[$row['user_id']]['user_data']['total_score'] = 0;
+                            }
+                            if (!isset($scores[$row['user_id']][$row['problem_id']]['score'])) {
+                                if ($row['score'] != -1) {
+                                    $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
+                                    $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
+                                    $scores[$row['user_id']]['user_data']['total_score'] += $row['score'];
+                                }
+                            } else {
+                                if ($scores[$row['user_id']][$row['problem_id']]['score'] < $row['score']) {
+                                    if ($row['score'] != -1) {
+                                        $scores[$row['user_id']]['user_data']['total_score'] += ($row['score'] - $scores[$row['user_id']][$row['problem_id']]['score']);
+                                    }
+                                    $scores[$row['user_id']][$row['problem_id']]['score'] = $row['score'];
+                                    $scores[$row['user_id']][$row['problem_id']]['percentage'] = $row['score_percentage'];
+                                }
+                            }
                         }
                     }
-                    echo('</tr>');
-                }
-                ?>
+                    foreach (array_keys($scores) as $u) {
+                        array_push($temp_table_total_scores, $scores[$u]['user_data']['total_score']);
+                        array_push($temp_table_user_ids, $scores[$u]['user_data']['user_id']);
+                    }
+                    array_multisort($temp_table_total_scores, SORT_DESC, $temp_table_user_ids);
+                    foreach ($temp_table_user_ids as $u) {
+                        if ($_SESSION['AUTH_ID'] == $u) {
+                            echo('<tr style="background-color: var(--highlight-color); font-weight: bold;">');
+                        } else {
+                            echo('<tr>');
+                        }
+                        echo('<td>' . $scores[$u]['user_data']['username'] . '</td>');
+                        echo('<td>' . $scores[$u]['user_data']['total_score'] . '</td>');
+                        foreach ($problem_array as $p) {
+                            if (isset($scores[$u][$p]['score']) and (int)$scores[$u][$p]['score'] != -1) {
+                                echo('<td>' . $scores[$u][$p]['score'] . '</td>');
+                            } else {
+                                echo('<td>0</td>');
+                            }
+                        }
+                        echo('</tr>');
+                    }
+                    ?>
         </table>
     </div>
     <br />

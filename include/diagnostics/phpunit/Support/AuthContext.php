@@ -10,11 +10,13 @@ final class EsitTestAuth
     /** @var list<string> Exact permissions returned by the fake auth layer. */
     public static array $permissions = [];
     public static array $organization = ['ORG_ID' => 0, 'role' => 'member'];
+    public static array $misc = [];
 
     public static function reset(): void
     {
         self::$loggedIn = true;
         self::$permissions = [];
+        self::$misc = [];
         self::$organization = ['ORG_ID' => 0, 'role' => 'member'];
         $_SESSION = ['AUTH_ID' => self::USER_ID, 'AUTH_2FA_VALID' => true];
     }
@@ -38,4 +40,9 @@ function get_org($user_id = 0): array
 function extended_exception_handler(Throwable $error): void
 {
     throw $error;
+}
+
+function get_misc_value(string $key): string
+{
+    return EsitTestAuth::$misc[$key] ?? '';
 }

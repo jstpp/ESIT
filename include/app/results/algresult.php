@@ -51,7 +51,7 @@ function flush_dead_letter_queue($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_us
     }
 }
 
-    $ident = content_type_identification('alg');
+    $ident = ContentManager::content_type_identification('alg');
     $sid = (filter_var($_GET['sid'] ?? 0, FILTER_VALIDATE_INT) > 0) ? $_GET['sid'] : 0;
 if ($sid <= 0) {
     kick();
@@ -66,6 +66,9 @@ if (has_permission('main.display.all_results')) {
 }
 
     $row = $db_query->fetch();
+if (!$row) {
+    kick();
+}
 
 if (strtotime($row['result_publish_time']) < strtotime("now")) {
     if ($row['is_in_dlq'] == 1) {

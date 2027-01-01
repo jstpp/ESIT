@@ -112,10 +112,17 @@ else
 
             rm -r "$SCRIPT_DIR/../worker/solutions/"*
             rm -r "$SCRIPT_DIR/../worker/inout/"*
-            rm -r "$SCRIPT_DIR/../worker/logs/"*
-            rm -r "$SCRIPT_DIR/../include/worker/alg/"*
-            rm -r "$SCRIPT_DIR/../include/worker/ctf/"*
-            rm -r "$SCRIPT_DIR/../include/worker/solutions/"*
+            rm -r "$SCRIPT_DIR/../storage/articles/img/*"
+            rm -r "$SCRIPT_DIR/../storage/content/alg/*"
+            rm -r "$SCRIPT_DIR/../storage/content/ctf-private/*"
+            rm -r "$SCRIPT_DIR/../storage/content/ctf-public/*"
+            rm -r "$SCRIPT_DIR/../storage/content/img/*"
+            rm -r "$SCRIPT_DIR/../storage/content/submissions/*"
+            rm -r "$SCRIPT_DIR/../storage/content/video/*"
+            rm -r "$SCRIPT_DIR/../storage/diagnostics/*"
+            rm -r "$SCRIPT_DIR/../storage/logs/worker/*"
+            rm -r "$SCRIPT_DIR/../storage/portal/example_content/*"
+            rm -r "$SCRIPT_DIR/../storage/portal/resources/*"
 
             return
             ;;
