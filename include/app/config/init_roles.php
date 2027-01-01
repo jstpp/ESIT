@@ -103,7 +103,9 @@ function load_initial_roles($pdo, $roles_set = null): bool
             'priority' => 50,
             'permissions' => array(
                 'main.channels.create_channel',
-                'main.display.channels.*',
+                'main.display.channels.addcontent',
+                'main.display.channels.addproblem',
+                'main.display.channels.creatorcenter',
                 'main.solutions.exec.silent'
             )
         ),

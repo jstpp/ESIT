@@ -99,7 +99,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
             while (isset($_FILES['quest_file_' . $i]) and isset($_POST['quest_name_' . $i])) {
                 $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['quest_file_' . $i], $pdf_types)) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }
@@ -108,7 +110,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['quest_file_' . $i], $pdf_types, $resource_id, get_misc_value('general_url'));
                 if (!$resource_path || strlen($resource_path) < 2) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }
@@ -124,7 +128,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
             while (isset($_FILES['document_file_' . $i]) and isset($_POST['document_name_' . $i])) {
                 $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['document_file_' . $i], $pdf_types)) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }
@@ -133,7 +139,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['document_file_' . $i], $pdf_types, $resource_id, $org_link);
                 if (!$resource_path || strlen($resource_path) < 2) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }
@@ -148,7 +156,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
             while (isset($_FILES['logo_file_' . $i]) and isset($_POST['logo_name_' . $i]) and isset($_POST['logo_href_' . $i])) {
                 $pdo->beginTransaction();
                 if (!validate_uploaded_file($_FILES['logo_file_' . $i], $image_types)) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }
@@ -157,7 +167,9 @@ if (!isset($_GET['mode']) || !is_logged_in() || !has_permission('main.portal.mod
                 $resource_id = $pdo->lastInsertId();
                 $resource_path = process_resource($_FILES['logo_file_' . $i], $image_types, $resource_id, get_misc_value('general_url'));
                 if (!$resource_path || strlen($resource_path) < 2) {
-                    if $pdo->inTransaction() $pdo->rollBack();
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
                     $i++;
                     continue;
                 }

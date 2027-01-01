@@ -64,6 +64,7 @@ if ($is_https) {
     include_once(__DIR__ . "/handlers/StorageHandler.php");
     include_once(__DIR__ . "/handlers/ContentAccessHandler.php");
     include_once(__DIR__ . "/handlers/NetworkingHandler.php");
+    include_once(__DIR__ . "/handlers/RecoveryFunctionsHandler.php");
     include_once(__DIR__ . "/handlers/PluginManager.php");
     include_once(__DIR__ . "/handlers/ContentManager.php");
 

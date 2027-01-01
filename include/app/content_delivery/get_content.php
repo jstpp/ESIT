@@ -61,7 +61,7 @@ if (!isset($pdo)) {
             header_remove('Content-Length');
             http_response_code(503);
         }
-        extended_exception_handler($t);
+        error_log('Public storage: ' . get_class($t));
     }
     exit;
 }
