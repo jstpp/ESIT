@@ -56,28 +56,18 @@ function process_resource(
             return "";
         }
 
-        $directory = StorageHandler::objectPath('portal/resources/' . $rid) . '/';
-        if (!is_dir($directory) && !mkdir($directory, 0755, true)) {
+        $directory = 'portal/resources/' . $rid;
+        if (!StorageHandler::isDirectory($directory) && !StorageHandler::mkdir($directory, 0755, true)) {
             throw new Exception("Cannot create resource directory");
         }
-        if (!is_writable($directory)) {
-            throw new Exception("Resource directory is not writable");
-        }
 
-        $target_file = $directory . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = $directory . $rid . "." . $file_type;
-
-        $uploadOk = (file_exists($target_file)) ? 0 : 1;
-
-        if ($uploadOk == 0) {
-            return "";
-        }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
+        $file_type = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        $target_file = "$directory/$rid.$file_type";
+        if (StorageHandler::exists($target_file) || !StorageHandler::upload($file['tmp_name'], $target_file)) {
             return "";
         }
 
-        $target_file = $org_link . "/include/resources/" . $rid . "/" . $rid . "." . $file_type;
+        $target_file = $org_link . "/include/resources/$rid/$rid.$file_type";
         return $target_file;
     } catch (Throwable $t) {
         extended_exception_handler($t);

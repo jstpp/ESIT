@@ -19,7 +19,7 @@ function savesubmission($submission_id, $content, $submission_lang): bool
         $directory = StorageHandler::contentDir('submissions', (int)$submission_id);
         if (
             (!isset($_POST['sendtext']) && !isset($_GET['sid']))
-            || file_exists(StorageHandler::objectPath($directory))
+            || StorageHandler::isDirectory($directory) || StorageHandler::exists($directory)
         ) {
             return false;
         }

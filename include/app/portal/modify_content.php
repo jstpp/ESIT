@@ -11,41 +11,22 @@ if (!isset($_GET['page']) || !is_logged_in() || !has_permission('main.portal.mod
     $content = $purifier->purify($_POST['editor_send_content']);
 
 try {
-    if ($_GET['page'] == "portal_main") {
-        $file = StorageHandler::fopen('portal/page_blocks/main_page_content.html', "w");
-        if (!$file) {
-            throw new Exception("modify_content.php: StorageHandler::fopen of main_page_content.html failed");
-        }
-        if (!fwrite($file, $content)) {
-            throw new Exception("modify_content.php: fwrite failed.");
-        }
-        if (!fclose($file)) {
-            throw new Exception("modify_content.php: fclose failed.");
-        }
-    } elseif ($_GET['page'] == "portal_faq") {
-        $file = StorageHandler::fopen('portal/page_blocks/faq_content.html', "w");
-        if (!$file) {
-            throw new Exception("modify_content.php: StorageHandler::fopen of faq_content.html failed");
-        }
-        if (!fwrite($file, $content)) {
-            throw new Exception("modify_content.php: fwrite failed.");
-        }
-        if (!fclose($file)) {
-            throw new Exception("modify_content.php: fclose failed.");
-        }
-    } elseif ($_GET['page'] == "portal_contact") {
-        $file = StorageHandler::fopen('portal/page_blocks/contact_info.html', "w");
-        if (!$file) {
-            throw new Exception("modify_content.php: StorageHandler::fopen of contact_info.html failed");
-        }
-        if (!fwrite($file, $content)) {
-            throw new Exception("modify_content.php: fwrite failed.");
-        }
-        if (!fclose($file)) {
-            throw new Exception("modify_content.php: fclose failed.");
-        }
-    } else {
+    $filename = match ($_GET['page']) {
+        'portal_main' => 'main_page_content.html',
+        'portal_faq' => 'faq_content.html',
+        'portal_contact' => 'contact_info.html',
+        default => null
+    };
+    if ($filename === null) {
         kick();
+        return;
+    }
+    $directory = 'portal/page_blocks';
+    if (!StorageHandler::isDirectory($directory) && !StorageHandler::mkdir($directory, 0750, true)) {
+        throw new RuntimeException('Cannot create portal directory.');
+    }
+    if (StorageHandler::put("$directory/$filename", $content) !== strlen($content)) {
+        throw new RuntimeException('Cannot save portal content.');
     }
 } catch (Throwable $t) {
     extended_exception_handler($t);

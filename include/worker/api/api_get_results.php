@@ -251,7 +251,7 @@ function setup_filesystem($submission): void
     if (StorageHandler::put($archive, $binary_data) !== strlen($binary_data)) {
         raise_error_and_die();
     }
-    if (!StorageHandler::extractZip(StorageHandler::objectPath($archive), StorageHandler::objectPath($directory))) {
+    if (!StorageHandler::extractStorageZip($archive, $directory)) {
         StorageHandler::delete($archive);
         raise_error_and_die();
     }

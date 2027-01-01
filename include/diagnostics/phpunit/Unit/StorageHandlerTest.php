@@ -150,8 +150,12 @@ final class StorageHandlerTest extends TestCase
             self::assertTrue(StorageHandler::mkdir($root . '/' . dirname($name), 0700, true));
             self::assertSame(4, StorageHandler::put($root . '/' . $name, 'ESIT'));
         }
+        self::assertTrue(StorageHandler::isDirectory($root . '/in'));
+        self::assertSame(['1.in'], StorageHandler::listFiles($root . '/in'));
         $bytes = StorageHandler::zipDirectories($root, ['in', 'out', 'sqlite']);
         self::assertSame(strlen($bytes), StorageHandler::put('worker.zip', $bytes));
+        self::assertTrue(StorageHandler::extractStorageZip('worker.zip', 'out'));
+        self::assertSame('ESIT', StorageHandler::get('out/in/1.in'));
         $zip = new ZipArchive();
         self::assertTrue($zip->open(StorageHandler::objectPath('worker.zip')));
         try {
@@ -199,5 +203,53 @@ final class StorageHandlerTest extends TestCase
             'uncompressed size' => [10, 7, 100000],
             'compressed size' => [10, 100000, 1],
         ];
+    }
+
+    public function testPublicContentDelivery(): void
+    {
+        foreach ([
+            'portal/resources/1/1.pdf' => 'public-pdf',
+            'content/alg/1/pdf/1.pdf' => 'private-pdf'
+        ] as $key => $body) {
+            self::assertTrue(StorageHandler::mkdir(dirname($key), 0700, true));
+            self::assertSame(strlen($body), StorageHandler::put($key, $body));
+        }
+        $endpoint = realpath(dirname(__DIR__, 3) . '/app/content_delivery/get_content.php');
+        self::assertNotFalse($endpoint);
+        $script = <<<'PHP'
+$_ENV['STORAGE_DRIVER'] = 'local';
+$_ENV['STORAGE_LOCAL_ROOT'] = $argv[2];
+$_SERVER['SCRIPT_FILENAME'] = $argv[1];
+$_SERVER['REQUEST_METHOD'] = $argv[3];
+$_SERVER['REQUEST_URI'] = $argv[4];
+$_GET = ['mode' => 'pdffile', 'cid' => '1'];
+ob_start();
+register_shutdown_function(static function (): void {
+    echo json_encode([http_response_code() ?: 200, ob_get_clean()], JSON_THROW_ON_ERROR);
+});
+require $argv[1];
+PHP;
+        foreach ([
+            ['GET', '/include/resources/1/1.pdf', [200, 'public-pdf']],
+            ['HEAD', '/include/resources/1/1.pdf', [200, '']],
+            ['GET', '/content/alg/1/pdf/1.pdf?mode=pdffile&cid=1', [404, '']],
+            ['GET', '/include/resources/1/%2e%2e/1.pdf', [404, '']],
+            ['POST', '/include/resources/1/1.pdf', [405, '']]
+        ] as [$method, $uri, $expected]) {
+            $process = proc_open(
+                [PHP_BINARY, '-d', 'display_errors=stderr', '-r', $script, $endpoint, $this->root, $method, $uri],
+                [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+                $pipes
+            );
+            self::assertIsResource($process);
+            fclose($pipes[0]);
+            $stdout = stream_get_contents($pipes[1]);
+            $stderr = stream_get_contents($pipes[2]);
+            fclose($pipes[1]);
+            fclose($pipes[2]);
+            self::assertSame(0, proc_close($process), $stderr);
+            self::assertSame('', trim($stderr), $uri);
+            self::assertSame($expected, json_decode($stdout, true, 512, JSON_THROW_ON_ERROR), $uri);
+        }
     }
 }

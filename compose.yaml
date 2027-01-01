@@ -10,11 +10,6 @@ services:
     volumes:
       - ./public/img:/www/esit/public/img
       - ./public/login:/www/esit/public/login
-      - ./storage/portal/page_blocks:/www/esit/public/include/elements:ro
-      - ./storage/portal/resources:/www/esit/public/include/resources:ro
-      - ./storage/articles/img/header:/www/esit/public/img/articles/header:ro
-      - ./storage/articles/img/content:/www/esit/public/img/articles/content:ro
-      - ./storage/content/img/header:/www/esit/public/img/problemsets/header:ro
       - ./setup/nginx.conf.example:/etc/nginx/nginx.conf:ro
       - ./setup/default.conf.example:/etc/nginx/conf.d/default.conf:ro
       - ./setup/fastcgi-php.conf.example:/etc/nginx/snippets/fastcgi-php.conf:ro
@@ -46,11 +41,6 @@ services:
       - ./public/app/process.php:/www/esit/public/app/process.php
       - ./public/app/index.php:/www/esit/public/app/index.php
       - ./public/login:/www/esit/public/login
-      - ./storage/portal/page_blocks:/www/esit/public/include/elements:ro
-      - ./storage/portal/resources:/www/esit/public/include/resources:ro
-      - ./storage/articles/img/header:/www/esit/public/img/articles/header:ro
-      - ./storage/articles/img/content:/www/esit/public/img/articles/content:ro
-      - ./storage/content/img/header:/www/esit/public/img/problemsets/header:ro
       - ./setup/php.ini:/usr/local/etc/php/conf.d/esit-php.ini:ro
       - ./phpunit.xml:/www/esit/phpunit.xml:ro
     command: ["/bin/sh", "-c", "sh /www/esit/include/diagnostics/run_tests.sh; exec php-fpm"]

@@ -8,13 +8,8 @@
 
 function ensure_directory(string $key): void
 {
-    $path = StorageHandler::objectPath($key);
-    if (!is_dir($path) && !StorageHandler::mkdir($key, 0750, true) && !is_dir($path)) {
-        throw new Exception("Cannot ensure usability of " . $path);
-    }
-
-    if (!(is_dir($path) && is_writable($path))) {
-        throw new Exception("Cannot ensure usability of " . $path);
+    if (!StorageHandler::isDirectory($key) && !StorageHandler::mkdir($key, 0750, true)) {
+        throw new RuntimeException("Cannot create storage directory: " . $key);
     }
 }
 
@@ -535,8 +530,6 @@ try {
             throw new Exception("Cannot save PDF file");
         }
 
-        $dbt_written_files[] = StorageHandler::objectPath($pdf_path);
-
         $db_path = process_alg_file(
             $_FILES['dbt_database'],
             "sqlite",
@@ -548,37 +541,15 @@ try {
             throw new Exception("Cannot save database");
         }
 
-        $dbt_written_files[] = StorageHandler::objectPath($db_path);
-
         $output_file = $root
             . '/out/'
             . $test_id
             . '.out';
 
-        $temporary = tempnam(
-            StorageHandler::objectPath($root . '/out'),
-            'result-'
-        );
-
-        if ($temporary === false) {
-            throw new Exception(
-                "Cannot create expected result file"
-            );
-        }
-
-        $dbt_written_files[] = $temporary;
-
         $expected .= "\n";
-
-        if (
-            file_put_contents($temporary, $expected)
-                !== strlen($expected)
-            || !rename($temporary, StorageHandler::objectPath($output_file))
-        ) {
+        if (StorageHandler::put($output_file, $expected) !== strlen($expected)) {
             throw new Exception("Cannot save expected result");
         }
-
-        $dbt_written_files[] = StorageHandler::objectPath($output_file);
 
         $db_query = $pdo->prepare(
             'UPDATE CONTENT SET comment=:querycontent

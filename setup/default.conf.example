@@ -14,6 +14,12 @@ server {
                 }
         }
 
+        location ~ ^/(?:include/(?:elements|resources)/|img/(?:articles/(?:header|content)|problemsets/header)/) {
+                include fastcgi_params;
+                fastcgi_param SCRIPT_FILENAME /www/esit/include/app/content_delivery/get_content.php;
+                fastcgi_pass php-fpm:9000;
+        }
+
         location ~ \.php$ {
                 include snippets/fastcgi-php.conf;
                 fastcgi_pass php-fpm:9000;

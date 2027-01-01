@@ -18,7 +18,6 @@ final class StorageHandlerS3Test extends TestCase
         }
         self::assertContains($endpoint, ['http://s3:8333', 'http://127.0.0.1:8333']);
 
-        # Never use production S3 configuration for this test:)
         $_ENV = array_replace($_ENV, [
             'STORAGE_DRIVER' => 's3',
             'S3_ENDPOINT' => $endpoint,
@@ -30,7 +29,8 @@ final class StorageHandlerS3Test extends TestCase
             'AWS_SESSION_TOKEN' => ''
         ]);
 
-        $key = 'phpunit/' . bin2hex(random_bytes(16)) . '.bin';
+        $root = 'phpunit/' . bin2hex(random_bytes(16));
+        $key = "$root/file.bin";
         $data = "ESIT\x00\xff";
         try {
             self::assertFalse(StorageHandler::exists($key));
@@ -60,9 +60,51 @@ final class StorageHandlerS3Test extends TestCase
                 fclose($stream);
             }
             self::assertSame(7, StorageHandler::size($key));
+            $this->expectOutputString('updated');
+            self::assertSame(7, StorageHandler::readfile($key));
+
+            self::assertTrue(StorageHandler::delete($key));
+            self::assertFalse(StorageHandler::exists($key));
+            self::assertTrue(StorageHandler::mkdir("$root/alg/in", 0750, true));
+            self::assertTrue(StorageHandler::mkdir("$root/alg/out", 0750, true));
+            self::assertSame(4, StorageHandler::put("$root/alg/in/1.in", 'ESIT'));
+            self::assertSame(['1.in'], StorageHandler::listFiles("$root/alg/in"));
+            self::assertTrue(StorageHandler::copyDirectory("$root/alg", "$root/copy"));
+            self::assertTrue(StorageHandler::isDirectory("$root/copy/out"));
+            self::assertSame('ESIT', StorageHandler::get("$root/copy/in/1.in"));
+
+            $bytes = StorageHandler::zipDirectories("$root/alg", ['in', 'out']);
+            self::assertSame(strlen($bytes), StorageHandler::put("$root/worker.zip", $bytes));
+            self::assertTrue(StorageHandler::extractStorageZip("$root/worker.zip", "$root/result"));
+            self::assertSame('ESIT', StorageHandler::get("$root/result/in/1.in"));
+            self::assertTrue(StorageHandler::isDirectory("$root/result/out"));
+
+            $temporary = tempnam(sys_get_temp_dir(), 'esit-test-');
+            self::assertNotFalse($temporary);
+            try {
+                $zip = new ZipArchive();
+                self::assertTrue($zip->open($temporary, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+                self::assertTrue($zip->addFromString('misc/Main$Inner.class', 'class'));
+                self::assertTrue($zip->close());
+                $bytes = file_get_contents($temporary);
+                self::assertIsString($bytes);
+                self::assertSame(strlen($bytes), StorageHandler::put("$root/java.zip", $bytes));
+                self::assertTrue(StorageHandler::extractStorageZip("$root/java.zip", "$root/result"));
+                self::assertSame(['Main$Inner.class'], StorageHandler::listFiles("$root/result/misc"));
+                self::assertTrue($zip->open($temporary, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+                self::assertTrue($zip->addFromString('../escape.txt', 'invalid'));
+                self::assertTrue($zip->close());
+                $bytes = file_get_contents($temporary);
+                self::assertIsString($bytes);
+                self::assertSame(strlen($bytes), StorageHandler::put("$root/invalid.zip", $bytes));
+                self::assertFalse(StorageHandler::extractStorageZip("$root/invalid.zip", "$root/result"));
+                self::assertFalse(StorageHandler::exists("$root/escape.txt"));
+            } finally {
+                unlink($temporary);
+            }
         } finally {
-            StorageHandler::delete($key);
+            StorageHandler::deleteDirectory($root);
         }
-        self::assertFalse(StorageHandler::exists($key));
+        self::assertFalse(StorageHandler::isDirectory($root));
     }
 }

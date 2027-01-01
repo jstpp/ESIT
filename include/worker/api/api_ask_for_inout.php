@@ -33,9 +33,9 @@ if ($pid <= 0) {
 }
 
 try {
-    if (is_dir(StorageHandler::objectPath(StorageHandler::contentDir('alg', $pid)))) {
+    if (StorageHandler::isDirectory(StorageHandler::contentDir('alg', $pid))) {
         echo base64_encode(zip_inout($pid));
-    } elseif (is_dir(StorageHandler::objectPath(StorageHandler::contentDir('ctf-private', $pid)))) {
+    } elseif (StorageHandler::isDirectory(StorageHandler::contentDir('ctf-private', $pid))) {
         echo base64_encode(zip_inout($pid, 'ctf-private'));
     } else {
         http_response_code(404);

@@ -91,7 +91,7 @@ try {
         || !StorageHandler::copyDirectory($fixture . '/source', $fixture . '/copy')
         || StorageHandler::get($fixture . '/copy/test.txt') !== 'ESIT'
         || !StorageHandler::deleteDirectory($fixture . '/copy')
-        || is_dir(StorageHandler::objectPath($fixture . '/copy'))
+        || StorageHandler::isDirectory($fixture . '/copy')
     ) {
         throw new RuntimeException('Storage copy or delete failed.');
     }
@@ -103,7 +103,7 @@ try {
     ]);
 } finally {
     try {
-        if (is_dir(StorageHandler::objectPath($fixture))) {
+        if (StorageHandler::isDirectory($fixture)) {
             StorageHandler::deleteDirectory($fixture);
         }
     } catch (Throwable $t) {

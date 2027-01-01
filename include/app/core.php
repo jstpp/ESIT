@@ -437,20 +437,12 @@ if ($is_https) {
             return $placeholder;
         }
 
-        # Previous code #############################################
-        #
-        # $base_dir = realpath($target_root_dir);
-        #
-        # Temporary workaround ######################################
-        $base_dir = realpath(match ($target_root_dir) {
-            '../img/articles/header' => StorageHandler::objectPath('articles/img/header'),
-            '../img/problemsets/header' => StorageHandler::objectPath('content/img/header'),
-            default => $target_root_dir
-        });
-        #############################################################
-
-        if (!$base_dir || !is_dir($base_dir)) {
-            log_insert('debug', get_real_client_ip(), 'load_img_input(): Base directory doesn\'t exist', 'load_img_input(): Base directory doesn\'t exist');
+        $base_dir = match ($target_root_dir) {
+            '../img/articles/header' => 'articles/img/header',
+            '../img/problemsets/header' => 'content/img/header',
+            default => null
+        };
+        if ($base_dir === null) {
             return $placeholder;
         }
 
@@ -473,12 +465,12 @@ if ($is_https) {
             }
 
             $index = hash('sha256', (new DateTime())->format('Uv') . random_bytes(5));
-            $target_file = $base_dir . DIRECTORY_SEPARATOR . $index . "." . $allowed_types[$mime_type];
+            $target_file = $base_dir . '/' . $index . "." . $allowed_types[$mime_type];
 
             if (
-                file_exists($target_file)
-                || strpos($target_file, $base_dir) !== 0
-                || !move_uploaded_file($img["tmp_name"], $target_file)
+                (!StorageHandler::isDirectory($base_dir) && !StorageHandler::mkdir($base_dir, 0750, true))
+                || StorageHandler::exists($target_file)
+                || !StorageHandler::upload($img["tmp_name"], $target_file)
             ) {
                 log_insert('debug', get_real_client_ip(), 'load_img_input(): File moving unsuccessful', 'load_img_input(): File moving unsuccessful');
                 return $placeholder;

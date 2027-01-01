@@ -64,9 +64,13 @@ try {
     $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(16)) . '.' . $extension;
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on' ? "https://" : "http://";
     $baseurl = $protocol . $_SERVER["HTTP_HOST"] . rtrim(dirname($_SERVER['REQUEST_URI']), "/") . "/";
-    $filetowrite = StorageHandler::objectPath('articles/img/content/' . $filename);
+    $directory = 'articles/img/content';
+    if (!StorageHandler::isDirectory($directory) && !StorageHandler::mkdir($directory, 0750, true)) {
+        throw new RuntimeException('Cannot create image directory.');
+    }
+    $filetowrite = $directory . '/' . $filename;
 
-    if (move_uploaded_file($temp['tmp_name'], $filetowrite)) {
+    if (StorageHandler::upload($temp['tmp_name'], $filetowrite)) {
         header('Content-Type: application/json');
         echo json_encode(array('location' => $baseurl . $imageFolder . $filename));
     } else {
