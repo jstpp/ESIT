@@ -10,10 +10,12 @@ if (!isset($_GET['cid'], $_POST['new_block_form_name'], $_POST['new_block_form_c
     redirect("index.php?p=search&error");
 }
 
-if (!is_logged_in() 
+if (
+    !is_logged_in()
     || (!has_permission('main.channels.create_problemset')
         && !has_permission('main.channels.' . $_GET['cid'] . ".write")
-        && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))) {
+        && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))
+) {
     kick();
 }
 

@@ -7,7 +7,6 @@ server {
         index index.php;
 
         location / {
-                client_max_body_size 1G;
                 try_files $uri $uri/ =404;
                 rewrite ^/(.+)\.php?$ /%1 redirect;
                 if (!-e $request_filename){

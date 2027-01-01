@@ -13,7 +13,7 @@ function validate_uploaded_file(
             return false;
         }
 
-        $actual_size = StorageHandler::size($file['tmp_name']);
+        $actual_size = filesize($file['tmp_name']);
         if ($actual_size === false || $actual_size <= 0 || $actual_size > $max_size) {
             return false;
         }
@@ -56,7 +56,7 @@ function process_resource(
             return "";
         }
 
-        $directory = "../include/resources/" . $rid . "/";
+        $directory = StorageHandler::objectPath('portal/resources/' . $rid) . '/';
         if (!is_dir($directory) && !mkdir($directory, 0755, true)) {
             throw new Exception("Cannot create resource directory");
         }
@@ -64,9 +64,9 @@ function process_resource(
             throw new Exception("Resource directory is not writable");
         }
 
-        $target_file = "../include/resources/" . $rid . "/" . basename($file["name"]);
+        $target_file = $directory . basename($file["name"]);
         $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = "../include/resources/" . $rid . "/" . $rid . "." . $file_type;
+        $target_file = $directory . $rid . "." . $file_type;
 
         $uploadOk = (file_exists($target_file)) ? 0 : 1;
 

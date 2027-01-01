@@ -88,7 +88,7 @@ if (!is_logged_in()) {
             }
 
             [data-theme="light"] {
-                --bg: rgba(218, 226, 230, 1);
+                --bg: rgb(250, 250, 250);
                 --container-bg: rgba(200, 200, 200, 1);
                 --container-hover-bg:rgb(170, 170, 170);
                 --container-hover-bg-textbox: rgba(218, 226, 230, 1);
@@ -145,7 +145,7 @@ if (!is_logged_in()) {
 
                 background-color: var(--container-bg);
 
-                box-shadow: 0 0 0.1vmax 0.2vmax var(--container-hover-bg);
+                box-shadow: 0 0.1vmax 0.3vmax 0.1vmax var(--container-hover-bg);
                 border-radius: 0.5vw;
             }
 

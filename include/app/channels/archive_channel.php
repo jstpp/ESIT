@@ -1,11 +1,14 @@
 <?php
+
 if (!isset($_GET['cid']) || filter_var($_GET['cid'], FILTER_VALIDATE_INT) <= 0) {
     redirect("index.php?p=search&error");
 }
 
-if (!is_logged_in() 
-    || (!has_permission('main.channels.archive_channel') 
-    && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))) {
+if (
+    !is_logged_in()
+    || (!has_permission('main.channels.archive_channel')
+    && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))
+) {
     kick();
 }
 

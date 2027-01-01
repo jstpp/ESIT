@@ -1,3 +1,20 @@
+<?php
+    $db_query = $pdo->prepare('SELECT * FROM CHANNELS INNER JOIN USERS ON CHANNELS.author_id=USERS.USER_ID WHERE CHANNEL_ID=:setid');
+    $db_query->execute(['setid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
+
+if ($row = $db_query->fetch()) {
+    $cid = $row['CHANNEL_ID'];
+    $chtitle = $row['title'];
+    $chimgpath = $row['img_path'];
+    $chdescription = $row['description'];
+    $chauthor = $row['username'];
+    $chisarchived = $row['isarchived'];
+    $chlayout = json_decode($row['layout']);
+} else {
+    kick();
+}
+?>
+
 <style>
     .window table {
         width: 90%;
@@ -58,8 +75,8 @@
                     $scores = array();
                     $temp_table_user_ids = array();
                     $temp_table_total_scores = array();
-                    $db_query = $pdo->prepare('SELECT CONTENT.* FROM CONTENT INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID INNER JOIN CHANNELS ON PROBLEMSETS.channel_id=CHANNELS.CHANNEL_ID WHERE CHANNELS.CHANNEL_ID=:cid AND result_publish_time<:currenttime ORDER BY CONTENT_ID DESC');
-                    $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'currenttime' => date("Y-m-d H:i:s", strtotime("now"))]);
+                    $db_query = $pdo->prepare('SELECT CONTENT.* FROM CONTENT INNER JOIN PROBLEMSETS ON CONTENT.problemset=PROBLEMSETS.SET_ID INNER JOIN CHANNELS ON PROBLEMSETS.channel_id=CHANNELS.CHANNEL_ID WHERE CHANNELS.CHANNEL_ID=:cid AND result_publish_time<:currenttime1 AND CONTENT.publish_time<:currenttime2 ORDER BY CONTENT_ID DESC');
+                    $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT), 'currenttime1' => date("Y-m-d H:i:s", strtotime("now")), 'currenttime2' => date("Y-m-d H:i:s", strtotime("now"))]);
                 while ($row = $db_query->fetch()) {
                     echo('<th>#' . $row['CONTENT_ID'] . '</th>');
                     array_push($problem_array, $row['CONTENT_ID']);

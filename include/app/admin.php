@@ -550,6 +550,9 @@
                             <summary><?php echo($perm['permission_category_title']); ?></summary>
                         <?php
                         foreach ($perm['permissions'] as $permission) {
+                            if (!has_permission($permission['permission_key'])) {
+                                continue;
+                            }
                             ?>
                                         <label class="permission_item">
                                             <input type="checkbox" name="permissions[]"

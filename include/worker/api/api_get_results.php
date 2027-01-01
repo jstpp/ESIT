@@ -92,8 +92,8 @@ function evaluate($submission, $pdo): void
             save_test_result($sm, $submission, $pdo);
             continue;
         } else {
-            $timefile = StorageHandler::fopen(__DIR__ . "/../solutions/" . $submission['submission_id'] . "/time/" . $sm['TEST_ID'] . ".log", 'r');
-            $checkfile = StorageHandler::fopen(__DIR__ . "/../alg/" . $submission['problem_id'] . "/out/" . $sm['TEST_ID'] . ".out", 'r');
+            $timefile = StorageHandler::fopen(StorageHandler::contentDir('submissions', (int)$submission['submission_id']) . "/time/" . $sm['TEST_ID'] . ".log", 'r');
+            $checkfile = StorageHandler::fopen(StorageHandler::contentDir('alg', (int)$submission['problem_id']) . "/out/" . $sm['TEST_ID'] . ".out", 'r');
 
             if ($timefile === false || $checkfile === false) {
                 if ($timefile !== false) {
@@ -124,9 +124,9 @@ function evaluate($submission, $pdo): void
                     $sm['result'] = "<-error->";
                     break;
                 default:
-                    $result_file = __DIR__ . "/../solutions/" . $submission['submission_id'] . "/output/" . $sm['TEST_ID'] . ".log";
+                    $result_file = StorageHandler::contentDir('submissions', (int)$submission['submission_id']) . "/output/" . $sm['TEST_ID'] . ".log";
                     if (StorageHandler::exists($result_file)) {
-                        if (StorageHandler::size(__DIR__ . "/../solutions/" . $submission['submission_id'] . "/output/" . $sm['TEST_ID'] . ".log") <= 1024 * 1024 * 2) { # 2 MB
+                        if (StorageHandler::size($result_file) <= 1024 * 1024 * 2) { # 2 MB
                             $sm['result'] = StorageHandler::get($result_file);
                             $solution_array = preg_split('/\r\n|\r|\n/', $sm['result'] ?? "");
                         } else {
@@ -246,10 +246,13 @@ function setup_filesystem($submission): void
         raise_error_and_die();
     }
 
-    StorageHandler::put(__DIR__ . "/../solutions/" . $submission['submission_id'] . "/" . $submission['submission_id'] . "_result.zip", $binary_data);
-    $zip = new ZipArchive();
-    if (!StorageHandler::extractZip(__DIR__ . "/../solutions/" . $submission['submission_id'] . "/" . $submission['submission_id'] . "_result.zip", __DIR__ . "/../solutions/" . $submission['submission_id'] . "/")) {
-        StorageHandler::delete(__DIR__ . "/../solutions/" . $submission['submission_id'] . "/" . $submission['submission_id'] . "_result.zip");
+    $directory = StorageHandler::contentDir('submissions', (int)$submission['submission_id']);
+    $archive = $directory . '/' . $submission['submission_id'] . '_result.zip';
+    if (StorageHandler::put($archive, $binary_data) !== strlen($binary_data)) {
+        raise_error_and_die();
+    }
+    if (!StorageHandler::extractZip(StorageHandler::objectPath($archive), StorageHandler::objectPath($directory))) {
+        StorageHandler::delete($archive);
         raise_error_and_die();
     }
 }
@@ -376,7 +379,7 @@ function compare_sql_results(string $expected, string $actual): array
 }
 
 try {
-    $raw = StorageHandler::get('php://input');
+    $raw = file_get_contents('php://input');
     $data = json_decode($raw, true);
 
     if (!is_array($data) || !isset($data['tag'], $data['nonce'], $data['content'])) {

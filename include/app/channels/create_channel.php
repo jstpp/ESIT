@@ -22,30 +22,44 @@ function parse_channel_access(PDO $pdo, array $raw): array
     $checkOrg = $pdo->prepare("SELECT 1 FROM ORGANIZATIONS WHERE ORG_ID = ? LIMIT 1");
 
     foreach ($raw as $group => $subjects) {
-        if (!in_array($group, $groups, true)) throw new InvalidArgumentException('Invalid access group.');
-        if (!is_array($subjects)) throw new InvalidArgumentException('Invalid subjects list.');
+        if (!in_array($group, $groups, true)) {
+            throw new InvalidArgumentException('Invalid access group.');
+        }
+        if (!is_array($subjects)) {
+            throw new InvalidArgumentException('Invalid subjects list.');
+        }
 
         foreach ($subjects as $subject) {
-            if (!is_string($subject)) throw new InvalidArgumentException('Invalid subject.');
-            
+            if (!is_string($subject)) {
+                throw new InvalidArgumentException('Invalid subject.');
+            }
+
             if (preg_match('/^user:([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i', $subject, $matches)) {
                 $id = $matches[1];
                 $key = 'user:' . $id;
-                if (isset($seen[$key])) throw new InvalidArgumentException('Duplicate user assignment.');
-                
+                if (isset($seen[$key])) {
+                    throw new InvalidArgumentException('Duplicate user assignment.');
+                }
+
                 $checkUser->execute([$id]);
-                if (!$checkUser->fetchColumn()) throw new InvalidArgumentException('User does not exist.');
+                if (!$checkUser->fetchColumn()) {
+                    throw new InvalidArgumentException('User does not exist.');
+                }
 
                 $seen[$key] = true;
                 $result[$group]['users'][] = $id;
             } elseif (preg_match('/^org:([1-9][0-9]*)$/', $subject, $matches)) {
                 $id = (int) $matches[1];
                 $key = 'org:' . $id;
-                if (isset($seen[$key])) throw new InvalidArgumentException('Duplicate organization assignment.');
-                
+                if (isset($seen[$key])) {
+                    throw new InvalidArgumentException('Duplicate organization assignment.');
+                }
+
                 $checkOrg->execute([$id]);
-                if (!$checkOrg->fetchColumn()) throw new InvalidArgumentException('Organization does not exist.');
-                
+                if (!$checkOrg->fetchColumn()) {
+                    throw new InvalidArgumentException('Organization does not exist.');
+                }
+
                 $seen[$key] = true;
                 $result[$group]['organizations'][] = $id;
             } else {
@@ -92,21 +106,23 @@ try {
 
     $insert_user_query = $pdo->prepare("INSERT INTO USERS_PERMISSIONS (user_id, permission) VALUES (:uid, :permission)");
     $insert_organization_query = $pdo->prepare("INSERT INTO ORGANIZATIONS_PERMISSIONS (org_id, permission) VALUES (:oid, :permission)");
-    
+
     foreach (['manage', 'write', 'read'] as $group) {
         foreach ($access[$group]['users'] as $user_id) {
             $insert_user_query->execute(['uid' => $user_id, 'permission' => "main.channels." . $channel_id . "." . $group]);
         }
-        foreach ($access[$group]['organizations'] as $org_id) 
-        {
+        foreach ($access[$group]['organizations'] as $org_id) {
             $insert_organization_query->execute(['oid' => $org_id, 'permission' => "main.channels." . $channel_id . "." . $group]);
         }
     }
 
+
+    $insert_user_query->execute(['uid' => $_SESSION['AUTH_ID'], 'permission' => "main.channels." . $channel_id . ".manage"]);
+
+
     $pdo->commit();
 } catch (Throwable $t) {
-    if($pdo->inTransaction())
-    {
+    if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
     extended_exception_handler($t);

@@ -5,60 +5,61 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-function process_content_create_root($cid): bool
+function process_content_create_root(int $cid): bool
 {
-    try {
-        mkdir(__DIR__ . '/../../../include/storage/video/' . (int)$cid, 0755, true);
-    } catch (Throwable $t) {
-        extended_exception_handler($t);
-        return false;
-    }
-    return true;
+    return StorageHandler::mkdir(
+        StorageHandler::contentDir('video', $cid),
+        0750,
+        true
+    );
 }
 
-function process_content_check($file, $mode): bool
+function process_content_check(array $file, string $mode): bool
 {
-    try {
-        $restricted_extensions = ['php', 'php3', 'php4', 'php5', 'phtml', 'pl', 'cgi', '.htaccess'];
-        $file_extension = strtolower(pathinfo(basename($file["name"]), PATHINFO_EXTENSION));
-        $check = StorageHandler::size($file["tmp_name"]);
+    $mode = strtolower($mode);
 
-        if (in_array($file_extension, $restricted_extensions, true)) {
-            return false;
-        }
-        if ($file_extension != $mode) {
-            return false;
-        }
+    $allowed_types = [
+        'mp4'  => 'video/mp4',
+        'webm' => 'video/webm',
+        'ogv'  => 'video/ogg'
+    ];
 
-        return true;
-    } catch (Throwable $t) {
-        extended_exception_handler($t);
+    if (
+        !isset($allowed_types[$mode], $file['tmp_name'], $file['name'])
+        || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK
+        || !is_uploaded_file($file['tmp_name'])
+    ) {
         return false;
     }
+
+    if (strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== $mode) {
+        return false;
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+
+    return $finfo->file($file['tmp_name']) === $allowed_types[$mode];
 }
 
-function process_content_save($file, $mode, $cid): ?string
+function process_content_save(array $file, string $mode, int $cid): string
 {
-    $cid = (int)$cid;
-    try {
-        $index = "new_file";
-        $target_file = __DIR__ . '/../../../include/storage/video/' . $cid . "/" . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = __DIR__ . '/../../../include/storage/video/' . $cid . "/" . $cid . "." . $file_type;
-        $check = StorageHandler::size($file["tmp_name"]);
+    $mode = strtolower($mode);
 
-        if (file_exists($target_file)) {
-            throw new Exception("File already exists.");
-        }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
-            throw new Exception("Moving file unsuccessful");
-        }
-
-        return $target_file;
-    } catch (Throwable $t) {
-        extended_exception_handler($t);
-        return null;
+    if (!process_content_check($file, $mode)) {
+        throw new RuntimeException('Invalid content file.');
     }
+
+    $key = StorageHandler::contentDir('video', $cid) . "/$cid.$mode";
+
+    if (StorageHandler::exists($key)) {
+        throw new RuntimeException('File already exists.');
+    }
+
+    if (!StorageHandler::upload($file['tmp_name'], $key)) {
+        throw new RuntimeException('Upload failed.');
+    }
+
+    return $key;
 }
 
 
@@ -112,12 +113,15 @@ switch ($_POST['content_type']) {
                 throw new Exception("process_content_check() failed");
             }
             $saved_file_path = process_content_save($_FILES['vid_file'], 'mp4', $content_id);
+            if ($saved_file_path === null) {
+                throw new RuntimeException('Unable to save video.');
+            }
         } catch (Throwable $t) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (file_exists(__DIR__ . '/../../../include/storage/video/' . $content_id . "/")) {
-                StorageHandler::deleteDirectory(__DIR__ . '/../../../include/storage/video/' . $content_id . "/");
+            if (file_exists(StorageHandler::contentDir('video', $content_id))) {
+                StorageHandler::deleteDirectory(StorageHandler::contentDir('video', $content_id));
             }
             extended_exception_handler($t);
             redirect("index.php?p=search&error");
@@ -134,8 +138,8 @@ switch ($_POST['content_type']) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
             }
-            if (file_exists(StorageHandler::deleteDirectory(__DIR__ . '/../../../include/storage/video/' . $content_id . "/"))) {
-                StorageHandler::deleteDirectory(__DIR__ . '/../../../include/storage/video/' . $content_id . "/");
+            if (file_exists(StorageHandler::contentDir('video', $content_id))) {
+                StorageHandler::deleteDirectory(StorageHandler::contentDir('video', $content_id));
             }
             extended_exception_handler($t);
             redirect("index.php?p=search&error");

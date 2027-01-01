@@ -8,11 +8,13 @@ services:
     ports:
       - '80:80'
     volumes:
-      - ./include/:/www/esit/include
       - ./public/img:/www/esit/public/img
       - ./public/login:/www/esit/public/login
-      - ./public/portal/elements:/www/esit/public/include/elements
-      - ./public/include/resources:/www/esit/public/include/resources
+      - ./storage/portal/page_blocks:/www/esit/public/include/elements:ro
+      - ./storage/portal/resources:/www/esit/public/include/resources:ro
+      - ./storage/articles/img/header:/www/esit/public/img/articles/header:ro
+      - ./storage/articles/img/content:/www/esit/public/img/articles/content:ro
+      - ./storage/content/img/header:/www/esit/public/img/problemsets/header:ro
       - ./setup/nginx.conf.example:/etc/nginx/nginx.conf:ro
       - ./setup/default.conf.example:/etc/nginx/conf.d/default.conf:ro
       - ./setup/fastcgi-php.conf.example:/etc/nginx/snippets/fastcgi-php.conf:ro
@@ -29,6 +31,8 @@ services:
       - UID=${H_UID:-1000}
       - GID=${H_GID:-1000}
     env_file: .env
+    environment:
+      STORAGE_LOCAL_ROOT: /storage
     depends_on:
       mysql:
         condition: service_healthy
@@ -37,12 +41,16 @@ services:
     volumes:
       - ./include/:/www/esit/include
       - ./locale/:/www/esit/locale
+      - ./storage:/storage
       - ./public/img:/www/esit/public/img
       - ./public/app/process.php:/www/esit/public/app/process.php
       - ./public/app/index.php:/www/esit/public/app/index.php
       - ./public/login:/www/esit/public/login
-      - ./public/portal/elements:/www/esit/public/include/elements
-      - ./public/include/resources:/www/esit/public/include/resources
+      - ./storage/portal/page_blocks:/www/esit/public/include/elements:ro
+      - ./storage/portal/resources:/www/esit/public/include/resources:ro
+      - ./storage/articles/img/header:/www/esit/public/img/articles/header:ro
+      - ./storage/articles/img/content:/www/esit/public/img/articles/content:ro
+      - ./storage/content/img/header:/www/esit/public/img/problemsets/header:ro
       - ./setup/php.ini:/usr/local/etc/php/conf.d/esit-php.ini:ro
       - ./phpunit.xml:/www/esit/phpunit.xml:ro
     command: ["/bin/sh", "-c", "sh /www/esit/include/diagnostics/run_tests.sh; exec php-fpm"]
@@ -106,6 +114,8 @@ services:
         WORKER_GID: "10001"
     user: "10001:10001"
     env_file: .worker.env
+    group_add:
+      - "${H_GID:-1000}"
     security_opt:
       - seccomp:./setup/seccomp.json
       - apparmor:unconfined                 # Required for nsjail to manage its own sandboxing without host-level AppArmor configuration.
@@ -116,6 +126,8 @@ services:
     cpus: 3
     cgroup: private
     command: python3 /worker/mq_receiver.py 1
+    volumes:
+      - ./storage/logs/worker:/worker/logs
     depends_on:
       mysql:
         condition: service_healthy

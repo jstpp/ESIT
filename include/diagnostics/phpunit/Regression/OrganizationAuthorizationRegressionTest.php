@@ -25,6 +25,9 @@ final class OrganizationAuthorizationRegressionTest extends OrganizationEndpoint
             'leader of another organization' => [
                 ['organization' => ['ORG_ID' => 21, 'role' => 'leader']],
             ],
+            'member of organization' => [
+                ['organization' => ['ORG_ID' => 20, 'role' => 'member']],
+            ],
             'anonymous with claimed global permission' => [
                 ['loggedIn' => false, 'permissions' => ['main.organizations.invite', 'main.organization.invite']],
             ],
@@ -45,19 +48,5 @@ final class OrganizationAuthorizationRegressionTest extends OrganizationEndpoint
             'permissions' => ['main.organizations.invite'],
             'post' => ['oid' => '20'],
         ]));
-    }
-
-    public function testMemberCanInviteToOwnOrganization(): void
-    {
-        self::assertSame(
-            'reached_database',
-            $this->outcome('generate', [
-                'organization' => [
-                    'ORG_ID' => 20,
-                    'role' => 'member'
-                ],
-                'post' => ['oid' => '20'],
-            ])
-        );
     }
 }

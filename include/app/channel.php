@@ -243,9 +243,11 @@ if ($row = $db_query->fetch()) {
 <br />
 <br />
 <?php
-if (has_permission('main.channels.create_problemset') 
+if (
+    has_permission('main.channels.create_problemset')
     || has_permission('main.channels.' . $cid . ".write")
-    || has_permission('main.channels.' . $cid . ".manage")) {
+    || has_permission('main.channels.' . $cid . ".manage")
+) {
     echo('
 <div id="new_block_dialog" style="display: none; justify-content: center; align-items: center; margin: 0; min-width: 100vw; min-height: 100vh; background-color: rgba(0,0,0,0.6); position: fixed; top: 0; left: 0; z-index: 999">
 	<span onClick="document.getElementById(\'new_block_dialog\').style.display = \'none\';" style="font-size: 4.5vmax; float: right; margin-right: 2vw; cursor: pointer; position: fixed; top: 0; right: 0;">×</span>
@@ -287,10 +289,12 @@ if (has_permission('main.channels.create_problemset')
 <div style="display: flex; gap: 1vmax; align-items: flex-start;">
     <div class="window" style="margin-right: 0; min-width: 50%;">
         <h2 class="window_title" style="float: left;"><i class='fas fa-eye'></i>&nbsp;&nbsp;<?php echo(__("Available for You")); ?></h2>
-        <?php if (has_permission('main.channels.create_problemset') 
+        <?php if (
+        has_permission('main.channels.create_problemset')
             || has_permission('main.channels.' . $cid . ".write")
-            || has_permission('main.channels.' . $cid . ".manage")) {
-            echo('<a onClick="document.getElementById(\'new_block_dialog\').style.display = \'flex\';" class="button" style="float: right; margin-right: 5%; margin-top: 2.5%;">' . __("Add block") . '</a>');
+            || has_permission('main.channels.' . $cid . ".manage")
+) {
+                                                                                                echo('<a onClick="document.getElementById(\'new_block_dialog\').style.display = \'flex\';" class="button" style="float: right; margin-right: 5%; margin-top: 2.5%;">' . __("Add block") . '</a>');
         } ?>
         <div id="channel_content">
             <?php
@@ -304,8 +308,8 @@ if (has_permission('main.channels.create_problemset')
                         $set = $db_query->fetch();
                         $availability = (has_permission('main.channels.modify_problemset')
                                         || has_permission('main.channels.' . $cid . ".write")
-                                        || has_permission('main.channels.' . $cid . ".manage")) 
-                        ? ContentAccessHandler::getProblemsetAvailabilityConditions($object['id'], $pdo) 
+                                        || has_permission('main.channels.' . $cid . ".manage"))
+                        ? ContentAccessHandler::getProblemsetAvailabilityConditions($object['id'], $pdo)
                         : ContentAccessHandler::checkProblemsetAvailability($object['id'], $pdo);
                         if (isset($set)) {
                             if (!isset($set['title']) || empty($set['title'])) {
@@ -330,13 +334,13 @@ if (has_permission('main.channels.create_problemset')
                                     $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE channel_id=:cid');
                                     $db_query->execute(['cid' => filter_var($_GET['id'], FILTER_VALIDATE_INT)]);
 
-                                    while ($row = $db_query->fetch()) {
-                                        if ($row['SET_ID'] == $availability['condition_id']) {
-                                                    echo('<option value="S' . $row['SET_ID'] . '" selected>' . htmlentities($row['title']) . '</option>');
-                                        } else {
-                                                        echo('<option value="S' . $row['SET_ID'] . '">' . htmlentities($row['title']) . '</option>');
-                                        }
-                                    }
+                            while ($row = $db_query->fetch()) {
+                                if ($row['SET_ID'] == $availability['condition_id']) {
+                                            echo('<option value="S' . $row['SET_ID'] . '" selected>' . htmlentities($row['title']) . '</option>');
+                                } else {
+                                                echo('<option value="S' . $row['SET_ID'] . '">' . htmlentities($row['title']) . '</option>');
+                                }
+                            }
 
                                     echo('</select>
 											<br />
@@ -355,11 +359,13 @@ if (has_permission('main.channels.create_problemset')
                             $db_query = $pdo->prepare('SELECT * FROM CONTENT WHERE problemset=:pid');
                             $db_query->execute(['pid' => $object['id']]);
                             $set_results[$set['SET_ID']] = [];
-                            if ($availability['is_available'] 
-                            || has_permission('main.display.all_resources')
-                            || has_permission('main.channels.' . $cid . ".read")
-                            || has_permission('main.channels.' . $cid . ".write")
-                            || has_permission('main.channels.' . $cid . ".manage")) {
+                            if (
+                                $availability['is_available']
+                                || has_permission('main.display.all_resources')
+                                || has_permission('main.channels.' . $cid . ".read")
+                                || has_permission('main.channels.' . $cid . ".write")
+                                || has_permission('main.channels.' . $cid . ".manage")
+                            ) {
                                 while ($row = $db_query->fetch()) {
                                     switch ($row['type']) {
                                         case 1:
@@ -453,9 +459,11 @@ if (has_permission('main.channels.create_problemset')
                                 echo('&emsp;<small style="color: rgba(14, 149, 109, 1);"><i class=\'fas fa-award\'></i> ' . __("Completed") . '</small>');
                             }
                             echo('</div>');
-                            if (has_permission('main.channels.add_problem')
+                            if (
+                                has_permission('main.channels.add_problem')
                                 || has_permission('main.channels.' . $cid . ".write")
-                                || has_permission('main.channels.' . $cid . ".manage")) {
+                                || has_permission('main.channels.' . $cid . ".manage")
+                            ) {
                                 echo('<div class="channel_content_chapter_pinned" style="order: 9999; margin-top: 0;">
 										<a href="?p=addproblem&sid=' . $object['id'] . '" class="forminput"><i class=\'fas fa-plus\'></i>&nbsp;&nbsp;' . __("Add problem") . '</a>
 										<a href="?p=addcontent&sid=' . $object['id'] . '" class="forminput"><i class=\'fas fa-plus\'></i>&nbsp;&nbsp;' . __("Add content") . '</a>
@@ -559,22 +567,27 @@ if (has_permission('main.channels.create_problemset')
                 $db_query->execute(['cid' => $_GET['id'], 'search' => '%']);
                 $results = $db_query->fetchAll();
 
-                for($i = 0; $i < count($results); $i++)
-                {
+                for ($i = 0; $i < count($results); $i++) {
                     $card_type = '';
-                    if ((int)$results[$i]['position']===1) $card_type = 'card_gold';
-                    if ((int)$results[$i]['position']===2) $card_type = 'card_silver';
-                    if ((int)$results[$i]['position']===3) $card_type = 'card_bronze';
-                    $card_type = ($results[$i]['user_id']===$_SESSION['AUTH_ID']) ? 'card_highlighted' : $card_type;
-            ?>
+                    if ((int)$results[$i]['position'] === 1) {
+                        $card_type = 'card_gold';
+                    }
+                    if ((int)$results[$i]['position'] === 2) {
+                        $card_type = 'card_silver';
+                    }
+                    if ((int)$results[$i]['position'] === 3) {
+                        $card_type = 'card_bronze';
+                    }
+                    $card_type = ($results[$i]['user_id'] === $_SESSION['AUTH_ID']) ? 'card_highlighted' : $card_type;
+                    ?>
                 <div class="scoreboard_card <?= $card_type ?>">
                     <b style="border-right: 0.2vmax solid rgba(100, 100, 100, 0.5);">#<?= htmlentities($results[$i]['position']) ?></b>
                     <b style="border-right: 0.2vmax solid rgba(100, 100, 100, 0.5); text-align: center;"><?= htmlentities($results[$i]['total_score']) ?> p.</b>
                     <span style="text-align: right;"><?= htmlentities($results[$i]['username']) ?></span>
                 </div>
-            <?php
+                    <?php
                 }
-            ?>
+                ?>
         </div>
         <br />
         <a class="button" style="width: calc(90% - 2vmax); text-align: center;" href="index.php?p=scoreboard&id=<?= filter_var($_GET['id'], FILTER_VALIDATE_INT) ?>"><?= __("See detailed scoreboard") ?></a>
@@ -586,8 +599,10 @@ if (has_permission('main.channels.create_problemset')
         <p style="margin-left: 2.5%;"><?php echo(htmlentities($chdescription)); ?></p>
         <br />
         <?php
-        if (has_permission('main.channels.archive_channel')
-            || has_permission('main.channels.' . $cid . ".manage")) {
+        if (
+            has_permission('main.channels.archive_channel')
+            || has_permission('main.channels.' . $cid . ".manage")
+        ) {
             echo('
 				<form method="POST" action="process.php?r=archive_channel&cid=' . filter_var($_GET['id'], FILTER_VALIDATE_INT) . '">
 					<input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" />

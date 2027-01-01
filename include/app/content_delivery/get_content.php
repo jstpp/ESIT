@@ -31,10 +31,10 @@ switch ($_GET['mode']) {
     case "pdffile":
         if (isset($problem_data['type']) && in_array((int)$problem_data['type'], [1, 5, 8], true)) {
             header("Content-type: application/pdf");
-            $root_path = __DIR__ . '/../../../include/worker/alg/' . $cid . "/pdf/";
-            if (file_exists($root_path . $cid . ".pdf")) {
+            $root_path = StorageHandler::contentDir('alg', $cid) . '/pdf/';
+            if (StorageHandler::exists($root_path . $cid . ".pdf")) {
                 header("Content-Length: " . StorageHandler::size($root_path . $cid . ".pdf"));
-                readfile($root_path . $cid . ".pdf");
+                StorageHandler::readfile($root_path . $cid . ".pdf");
                 die;
             } else {
                 http_response_code(404);
@@ -48,29 +48,34 @@ switch ($_GET['mode']) {
 
     case "ctffile":
         if (isset($problem_data['type']) && $problem_data['type'] == 2) {
-            $root_path = __DIR__ . '/../../../include/worker/ctf/' . $cid . "/";
-            if (!is_dir($root_path)) {
+            $root_path = StorageHandler::contentDir('ctf-public', $cid) . '/';
+            $local_dir = StorageHandler::objectPath(rtrim($root_path, '/'));
+            if (!is_dir($local_dir)) {
                 http_response_code(404);
                 die("Resource not found.");
             }
 
-            $files = array_diff(scandir($root_path), ['.', '..']);
+            $files = array_diff(scandir($local_dir) ?: [], ['.', '..']);
             if (empty($files)) {
                 http_response_code(404);
                 die("Resource not found.");
             }
             $file = array_values($files)[0];
 
-            if (strpos(realpath($root_path . $file) . "/", realpath($root_path) . "/") !== 0) {
+            if (
+                !preg_match('~\A[a-zA-Z0-9_-][a-zA-Z0-9._-]*\z~', $file)
+                || is_link($local_dir . '/' . $file)
+                || !is_file($local_dir . '/' . $file)
+            ) {
                 http_response_code(404);
                 die("Resource not found. Try harder:(");
             }
 
-            if (file_exists($root_path . $file)) {
+            if (StorageHandler::exists($root_path . $file)) {
                 header("Content-type: application/octet-stream");
                 header("Content-Length: " . StorageHandler::size($root_path . $file));
                 header('Content-Disposition: attachment; filename="' . rawurlencode($file) . '"');
-                readfile($root_path . $file);
+                StorageHandler::readfile($root_path . $file);
                 die;
             } else {
                 http_response_code(404);
@@ -85,10 +90,10 @@ switch ($_GET['mode']) {
     case "video":
         if (isset($problem_data['type']) && $problem_data['type'] == 6) {
             header("Content-type: video/mp4");
-            $root_path = __DIR__ . '/../../../include/storage/video/' . $cid . "/";
-            if (file_exists($root_path . $cid . ".mp4")) {
+            $root_path = StorageHandler::contentDir('video', $cid) . '/';
+            if (StorageHandler::exists($root_path . $cid . ".mp4")) {
                 header("Content-Length: " . StorageHandler::size($root_path . $cid . ".mp4"));
-                readfile($root_path . $cid . ".mp4");
+                StorageHandler::readfile($root_path . $cid . ".mp4");
                 die;
             } else {
                 http_response_code(404);

@@ -74,6 +74,7 @@ if ($maxattempts - $count > 0) {
 			<form method="POST" action="process.php?r=send_alg_solution&pid=' . $problemid . '">
 				<input name="csrf_token" type="hidden" value="' . $_SESSION['CSRF_TOKEN'] . '" />
 				<script src="/include/js/ace-builds/src/ace.js" type="text/javascript" charset="utf-8"></script>
+                <script src="/include/js/ace-builds/src/ext-language_tools.js"></script>
 				<h2 class="window_title">' . __("Your solution") . '</h2>
 				<br />
 				<select class="forminput" name="lang" id="lang" onChange="lchange();" style="float: left; margin-left: 5%;">
@@ -89,9 +90,15 @@ if ($maxattempts - $count > 0) {
 					<textarea id="editor_code" name="sendtext" style="display: none;" readonly></textarea>
 					<div id="editor" style="position: relative; height: 60vmin; width: 100%; border-radius: 2vmin;"></div>
 					<script>
+                        ace.require("ace/ext/language_tools");
 						var editor = ace.edit("editor");
 						editor.setTheme("ace/theme/' . str_replace('.css', '', $settings->{'code_editor_theme'}) . '");
 						editor.session.setMode("ace/mode/c_cpp");
+                        editor.setOptions({
+                            enableBasicAutocompletion: true,
+                            enableSnippets: true,
+                            enableLiveAutocompletion: true
+                        });
 
 						function lchange(){
 							if(document.getElementById("lang").value === "py")

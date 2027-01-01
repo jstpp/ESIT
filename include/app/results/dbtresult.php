@@ -57,8 +57,7 @@ if (strtotime($row['result_publish_time']) < strtotime("now")) {
     $anws_resource = 0; #Out of time or out of memory
     $anws_syserror = 0; #System errors
 
-if ($row['score_percentage'] != -1 && strtotime($row['result_publish_time']) <= strtotime("now"))
-{
+if ($row['score_percentage'] != -1 && strtotime($row['result_publish_time']) <= strtotime("now")) {
     while ($xr = $db_query->fetch()) {
         $anws_correct += $xr['anws_correct'] * $xr['weight'];
         $anws_wrong += $xr['anws_wrong'] * $xr['weight'];
@@ -256,7 +255,7 @@ if ($row['score_percentage'] != -1 && strtotime($row['result_publish_time']) <= 
         color: var(--text);">
         <code>
             <pre style="overflow: auto;"><?php
-                $codefile = StorageHandler::fopen(__DIR__ . "/../../worker/solutions/" . $row['SUBMISSION_ID'] . "/code/" . $row['SUBMISSION_ID'] . "." . $row['submission_lang'], 'r');
+                $codefile = StorageHandler::fopen(StorageHandler::contentDir('submissions', (int)$row['SUBMISSION_ID']) . "/code/" . $row['SUBMISSION_ID'] . "." . $row['submission_lang'], 'r');
             while (!feof($codefile)) {
                 echo(htmlentities(fgets($codefile)));
             }

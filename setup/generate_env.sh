@@ -53,6 +53,16 @@ RABBITMQ_MANAGEMENT.LOAD_DEFINITIONS=/etc/rabbitmq/rabbitmq-definitions.json
 # network settings
 NETWORK_PRIVATE_KEY="${NETWORK_PRIVATE_KEY}"
 NETWORK_WEB_URL="${NETWORK_WEB_URL}"
+
+# local storage (Compose sets the container root to /storage)
+STORAGE_DRIVER=local
+# STORAGE_LOCAL_ROOT=/storage  # standalone PHP only, use an absolute path
+# S3_BUCKET=esit-test
+# S3_REGION=us-east-1
+# S3_ENDPOINT=http://s3:8333
+# S3_PATH_STYLE=true
+# AWS_ACCESS_KEY_ID=esit-test
+# AWS_SECRET_ACCESS_KEY=esit-test-secret
 EOF
 
 cat > "$1/../.worker.env" <<EOF

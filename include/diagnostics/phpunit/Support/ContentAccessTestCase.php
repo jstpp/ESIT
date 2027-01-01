@@ -47,7 +47,12 @@ abstract class ContentAccessTestCase extends TestCase
         $pdo = $this->createStub(PDO::class);
         $pdo->method('inTransaction')->willReturn($inTransaction);
         $pdo->method('prepare')->willReturnCallback(function (string $sql) use (
-            $problem, $attempts, $problemset, $userExists, $prerequisiteProblems, $scores
+            $problem,
+            $attempts,
+            $problemset,
+            $userExists,
+            $prerequisiteProblems,
+            $scores
         ): PDOStatement {
             $statement = $this->createStub(PDOStatement::class);
             $statement->method('execute')->willReturn(true);

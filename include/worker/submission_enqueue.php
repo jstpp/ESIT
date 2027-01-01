@@ -16,30 +16,23 @@ if (!api_rate_limit_tick(1200, 300, "send_solutions")) {
 function savesubmission($submission_id, $content, $submission_lang): bool
 {
     try {
-        if (file_exists(__DIR__ . "/solutions/" . $submission_id)) {
+        $directory = StorageHandler::contentDir('submissions', (int)$submission_id);
+        if (
+            (!isset($_POST['sendtext']) && !isset($_GET['sid']))
+            || file_exists(StorageHandler::objectPath($directory))
+        ) {
             return false;
         }
-        if (!isset($_POST['sendtext']) && !isset($_GET['sid'])) {
+        if (!StorageHandler::mkdir($directory, 0750, true)) {
             return false;
         }
-
-        mkdir(__DIR__ . "/solutions/" . $submission_id, 0755, true);
-        mkdir(__DIR__ . "/solutions/" . $submission_id . "/code", 0755, true);
-        mkdir(__DIR__ . "/solutions/" . $submission_id . "/misc", 0755, true);
-        mkdir(__DIR__ . "/solutions/" . $submission_id . "/time", 0755, true);
-        mkdir(__DIR__ . "/solutions/" . $submission_id . "/output", 0755, true);
-
-        chmod(__DIR__ . "/solutions/" . $submission_id, 0755);
-        chmod(__DIR__ . "/solutions/" . $submission_id . "/code", 0755);
-        chmod(__DIR__ . "/solutions/" . $submission_id . "/misc", 0755);
-        chmod(__DIR__ . "/solutions/" . $submission_id . "/time", 0755);
-        chmod(__DIR__ . "/solutions/" . $submission_id . "/output", 0755);
-
-        $codefile = StorageHandler::fopen(__DIR__ . "/solutions/" . $submission_id . "/code/" . $submission_id . "." . $submission_lang, "w");
-        fwrite($codefile, $content);
-        fclose($codefile);
-
-        return true;
+        foreach (['code', 'misc', 'time', 'output'] as $name) {
+            if (!StorageHandler::mkdir($directory . '/' . $name, 0750)) {
+                return false;
+            }
+        }
+        $key = $directory . "/code/" . $submission_id . "." . $submission_lang;
+        return StorageHandler::put($key, $content) === strlen($content);
     } catch (Throwable $t) {
         extended_exception_handler($t);
         return false;
@@ -66,37 +59,13 @@ function mqsend($mq_host, $mq_port, $mq_user, $mq_password, $data): bool
 
 function zip_submission($submission_id): string
 {
-    $pathdir = __DIR__ . '/solutions/' . $submission_id . '/';
-    $zipcreated = __DIR__ . '/solutions/' . $submission_id . "/" . $submission_id . ".zip";
-    $zip = new ZipArchive();
-
-    try {
-        if ($zip -> open($zipcreated, ZipArchive::CREATE) === true) {
-            $files = scandir($pathdir);
-            foreach ($files as $file) {
-                if ($file == '.' || $file == '..') {
-                    continue;
-                }
-                $zip -> addEmptyDir($file);
-                if (is_dir($pathdir . $file)) {
-                    $dir = opendir($pathdir . $file);
-                    while ($next_file = readdir($dir)) {
-                        if ($next_file == '.' || $next_file == '..') {
-                            continue;
-                        }
-                        if (StorageHandler::exists($pathdir . $file . "/" . $next_file)) {
-                            $zip -> addFile($pathdir . $file . "/" . $next_file, $file . "/" . $next_file);
-                        }
-                    }
-                }
-            }
-            $zip ->close();
-        }
-        return $zipcreated;
-    } catch (Throwable $t) {
-        extended_exception_handler($t);
-        return '-';
+    $directory = StorageHandler::contentDir('submissions', (int)$submission_id);
+    $bytes = StorageHandler::zipDirectories($directory, ['code', 'misc', 'time', 'output']);
+    $key = $directory . '/' . $submission_id . '.zip';
+    if (StorageHandler::put($key, $bytes) !== strlen($bytes)) {
+        throw new RuntimeException('Cannot save submission archive.');
     }
+    return $bytes;
 }
 
     $sid = filter_var($_GET['sid'] ?? null, FILTER_VALIDATE_INT);
@@ -113,7 +82,10 @@ try {
             $submission_lang = $recheck_submission['submission_lang'];
             $uid = $recheck_submission['user_id'];
             $pid = $recheck_submission['problem_id'];
-            $sendtext = StorageHandler::get(__DIR__ . "/solutions/" . $sid . "/code/" . $sid . "." . $submission_lang);
+            $sendtext = StorageHandler::get(StorageHandler::contentDir('submissions', (int)$sid) . "/code/" . $sid . "." . $submission_lang);
+            if ($sendtext === false) {
+                throw new RuntimeException('Cannot read submission code.');
+            }
         } else {
             kick();
         }
@@ -201,7 +173,7 @@ try {
     $myObj->tests = $tests;
     $myObj->listenerUrl = get_misc_value('general_url');
     $myObj->submission_time = date('Y-m-d H:i:s');
-    $myObj->submission_file = base64_encode(StorageHandler::get(zip_submission($submission_id)));
+    $myObj->submission_file = base64_encode(zip_submission($submission_id));
 
     $data = json_encode($myObj, JSON_THROW_ON_ERROR);
     if (!mqsend($rabbit_mq_host, $rabbit_mq_port, $rabbit_mq_user, $rabbit_mq_password, $data)) {

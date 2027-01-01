@@ -81,7 +81,7 @@ if (!has_permission('main.display.channels.check_the_form') || !isset($_GET['sid
 <div class="window">
     <h3 class="window_title"><?php echo(__("Problem")); ?></h3>
     <br />
-    <iframe src="content/quests/<?php echo($row['CONTENT_ID']); ?>/pdf/<?php echo($row['CONTENT_ID']); ?>.pdf" style="width: 90%; margin-left: 5%; height: 85vh; border: 0;"></iframe>
+    <iframe src="process.php?r=get_content&mode=pdffile&cid=<?= (int)$row['CONTENT_ID'] ?>" style="width: 90%; margin-left: 5%; height: 85vh; border: 0;"></iframe>
     <br />
     <br />
     <br />

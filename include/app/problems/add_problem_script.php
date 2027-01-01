@@ -6,9 +6,10 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-function ensure_directory(string $path): void
+function ensure_directory(string $key): void
 {
-    if (!is_dir($path) && !mkdir($path, 0755, true) && !is_dir($path)) {
+    $path = StorageHandler::objectPath($key);
+    if (!is_dir($path) && !StorageHandler::mkdir($key, 0750, true) && !is_dir($path)) {
         throw new Exception("Cannot ensure usability of " . $path);
     }
 
@@ -20,10 +21,10 @@ function ensure_directory(string $path): void
 function process_alg_create_root(int $pid): bool
 {
     try {
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid);
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid . "/in");
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid . "/out");
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid . "/pdf");
+        ensure_directory(StorageHandler::contentDir('alg', $pid));
+        ensure_directory(StorageHandler::contentDir('alg', $pid) . "/in");
+        ensure_directory(StorageHandler::contentDir('alg', $pid) . "/out");
+        ensure_directory(StorageHandler::contentDir('alg', $pid) . "/pdf");
     } catch (Throwable $t) {
         extended_exception_handler($t);
         return false;
@@ -34,7 +35,7 @@ function process_alg_create_root(int $pid): bool
 function process_ctf_public_create_root(int $pid): bool
 {
     try {
-        ensure_directory(__DIR__ . '/../../../include/worker/ctf/' . (int)$pid);
+        ensure_directory(StorageHandler::contentDir('ctf-public', $pid));
     } catch (Throwable $t) {
         extended_exception_handler($t);
         return false;
@@ -45,8 +46,8 @@ function process_ctf_public_create_root(int $pid): bool
 function process_ctf_private_create_root(int $pid): bool
 {
     try {
-        ensure_directory(__DIR__ . '/../../../include/worker/ctf-private/' . (int)$pid);
-        ensure_directory(__DIR__ . '/../../../include/worker/ctf-private/' . (int)$pid . "/files");
+        ensure_directory(StorageHandler::contentDir('ctf-private', $pid));
+        ensure_directory(StorageHandler::contentDir('ctf-private', $pid) . "/files");
     } catch (Throwable $t) {
         extended_exception_handler($t);
         return false;
@@ -57,9 +58,9 @@ function process_ctf_private_create_root(int $pid): bool
 function process_form_create_root(int $pid): bool
 {
     try {
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid);
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid . "/pdf");
-        ensure_directory(__DIR__ . '/../../../include/worker/alg/' . (int)$pid . "/sqlite");
+        ensure_directory(StorageHandler::contentDir('alg', $pid));
+        ensure_directory(StorageHandler::contentDir('alg', $pid) . "/pdf");
+        ensure_directory(StorageHandler::contentDir('alg', $pid) . "/sqlite");
     } catch (Throwable $t) {
         extended_exception_handler($t);
         return false;
@@ -86,7 +87,7 @@ function process_alg_check(
             return false;
         }
 
-        $actual_size = StorageHandler::size($file['tmp_name']);
+        $actual_size = filesize($file['tmp_name']);
         if ($actual_size === false || $actual_size <= 0 || $actual_size > $max_size) {
             return false;
         }
@@ -117,14 +118,13 @@ function process_alg_file(
     $pid = (int)$pid;
     $tid = (int)$tid;
     try {
-        $target_file = __DIR__ . '/../../../include/worker/alg/' . $pid . "/" . $mode . "/" . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = __DIR__ . '/../../../include/worker/alg/' . $pid . "/" . $mode . "/" . $tid . "." . $file_type;
+        $file_type = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
+        $target_file = StorageHandler::contentDir('alg', $pid) . "/" . $mode . "/" . $tid . "." . $file_type;
 
-        if (file_exists($target_file)) {
+        if (StorageHandler::exists($target_file)) {
             return null;
         }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
+        if (!StorageHandler::upload($file["tmp_name"], $target_file)) {
             return null;
         }
 
@@ -142,14 +142,13 @@ function process_alg_content(
 ): ?string {
     $pid = (int)$pid;
     try {
-        $target_file = __DIR__ . '/../../../include/worker/alg/' . $pid . "/" . $mode . "/" . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = __DIR__ . '/../../../include/worker/alg/' . $pid . "/" . $mode . "/" . $pid . "." . $file_type;
+        $file_type = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
+        $target_file = StorageHandler::contentDir('alg', $pid) . "/" . $mode . "/" . $pid . "." . $file_type;
 
-        if (file_exists($target_file)) {
+        if (StorageHandler::exists($target_file)) {
             return null;
         }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
+        if (!StorageHandler::upload($file["tmp_name"], $target_file)) {
             return null;
         }
 
@@ -166,14 +165,13 @@ function process_ctf_public_file(
 ): ?string {
     $pid = (int)$pid;
     try {
-        $target_file = __DIR__ . '/../../../include/worker/ctf/' . $pid . "/" . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = __DIR__ . '/../../../include/worker/ctf/' . $pid . "/" . $pid . "." . $file_type;
+        $file_type = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
+        $target_file = StorageHandler::contentDir('ctf-public', $pid) . "/" . $pid . "." . $file_type;
 
-        if (file_exists($target_file)) {
+        if (StorageHandler::exists($target_file)) {
             return null;
         }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
+        if (!StorageHandler::upload($file["tmp_name"], $target_file)) {
             return null;
         }
 
@@ -190,14 +188,13 @@ function process_ctf_private_file(
 ): ?string {
     $pid = (int)$pid;
     try {
-        $target_file = __DIR__ . '/../../../include/worker/ctf-private/' . $pid . "/files/" . basename($file["name"]);
-        $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-        $target_file = __DIR__ . '/../../../include/worker/ctf-private/' . $pid . "/files/" . $pid . "." . $file_type;
+        $file_type = strtolower(pathinfo($file["name"], PATHINFO_EXTENSION));
+        $target_file = StorageHandler::contentDir('ctf-private', $pid) . "/files/" . $pid . "." . $file_type;
 
-        if (file_exists($target_file)) {
+        if (StorageHandler::exists($target_file)) {
             return null;
         }
-        if (!move_uploaded_file($file["tmp_name"], $target_file)) {
+        if (!StorageHandler::upload($file["tmp_name"], $target_file)) {
             return null;
         }
 
@@ -482,7 +479,7 @@ try {
             throw new Exception("Invalid SQLite file");
         }
 
-        $header = StorageHandler::get($_FILES['dbt_database']['tmp_name'], false, null, 0, 16);
+        $header = file_get_contents($_FILES['dbt_database']['tmp_name'], false, null, 0, 16);
 
         if ($header !== "SQLite format 3\0") {
             throw new Exception("Invalid SQLite header");
@@ -507,9 +504,7 @@ try {
 
         sql_result_signature($expected);
 
-        $root = __DIR__
-            . '/../../../include/worker/alg/'
-            . (int)$content_id;
+        $root = StorageHandler::contentDir('alg', (int)$content_id);
 
         foreach (['pdf', 'sqlite', 'out'] as $dir) {
             ensure_directory($root . '/' . $dir);
@@ -540,7 +535,7 @@ try {
             throw new Exception("Cannot save PDF file");
         }
 
-        $dbt_written_files[] = $pdf_path;
+        $dbt_written_files[] = StorageHandler::objectPath($pdf_path);
 
         $db_path = process_alg_file(
             $_FILES['dbt_database'],
@@ -553,7 +548,7 @@ try {
             throw new Exception("Cannot save database");
         }
 
-        $dbt_written_files[] = $db_path;
+        $dbt_written_files[] = StorageHandler::objectPath($db_path);
 
         $output_file = $root
             . '/out/'
@@ -561,7 +556,7 @@ try {
             . '.out';
 
         $temporary = tempnam(
-            $root . '/out',
+            StorageHandler::objectPath($root . '/out'),
             'result-'
         );
 
@@ -576,14 +571,14 @@ try {
         $expected .= "\n";
 
         if (
-            StorageHandler::put($temporary, $expected)
+            file_put_contents($temporary, $expected)
                 !== strlen($expected)
-            || !rename($temporary, $output_file)
+            || !rename($temporary, StorageHandler::objectPath($output_file))
         ) {
             throw new Exception("Cannot save expected result");
         }
 
-        $dbt_written_files[] = $output_file;
+        $dbt_written_files[] = StorageHandler::objectPath($output_file);
 
         $db_query = $pdo->prepare(
             'UPDATE CONTENT SET comment=:querycontent

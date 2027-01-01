@@ -32,13 +32,15 @@ final class ContentAccessMariaDbTest extends TestCase
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
 
-        foreach ([
+        foreach (
+            [
             'CREATE TEMPORARY TABLE USERS (USER_ID CHAR(36) PRIMARY KEY) ENGINE=InnoDB',
             'CREATE TEMPORARY TABLE CHANNELS (CHANNEL_ID INT PRIMARY KEY, publish_time DATETIME NOT NULL, isarchived TINYINT NOT NULL) ENGINE=InnoDB',
             'CREATE TEMPORARY TABLE PROBLEMSETS (SET_ID INT PRIMARY KEY, channel_id INT NOT NULL, publish_time DATETIME NOT NULL, depends_on TEXT NOT NULL, title VARCHAR(255) NOT NULL) ENGINE=InnoDB',
             'CREATE TEMPORARY TABLE CONTENT (CONTENT_ID INT PRIMARY KEY, problemset INT NOT NULL, type INT NOT NULL, author_id CHAR(36) NOT NULL, publish_time DATETIME NOT NULL, isarchived TINYINT NOT NULL, maxattempts INT NOT NULL, maxpoints DOUBLE NOT NULL) ENGINE=InnoDB',
             'CREATE TEMPORARY TABLE SUBMISSIONS (SUBMISSION_ID INT AUTO_INCREMENT PRIMARY KEY, user_id CHAR(36) NOT NULL, problem_id INT NOT NULL, mode INT NOT NULL, score DOUBLE NOT NULL) ENGINE=InnoDB',
-        ] as $sql) {
+            ] as $sql
+        ) {
             $this->pdo->exec($sql);
         }
 

@@ -313,7 +313,7 @@ if ($is_https) {
                                     INNER JOIN ORGANIZATIONS ON ORGANIZATIONS_MEMBERS.org_id=ORGANIZATIONS.ORG_ID
                                     WHERE ORGANIZATIONS_MEMBERS.user_id=:uid');
         $db_query->execute(['uid' => $user_id]);
-        
+
         $result = $db_query->fetchAll();
         return (count($result) > 0) ? $result[0] : [];
     }
@@ -337,16 +337,14 @@ if ($is_https) {
         $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM PERMISSIONS INNER JOIN AFFILIATION ON PERMISSIONS.role_id=AFFILIATION.role_id WHERE AFFILIATION.user_id=:uid AND (PERMISSIONS.permission LIKE :permission1 OR PERMISSIONS.permission="*" OR RIGHT(PERMISSIONS.permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(PERMISSIONS.permission, LENGTH(PERMISSIONS.permission) - 1), "%"))');
         $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
         $status = ($db_query->fetch()) ? true : false;
-        
-        if (!$status)
-        {
+
+        if (!$status) {
             $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM USERS_PERMISSIONS WHERE user_id=:uid AND (permission LIKE :permission1 OR permission="*" OR RIGHT(permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(permission, LENGTH(permission) - 1), "%"))');
             $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
             $status = ($db_query->fetch()) ? true : false;
         }
 
-        if (!$status)
-        {
+        if (!$status) {
             $db_query = $pdo->prepare('SELECT PERMISSION_ID FROM ORGANIZATIONS_PERMISSIONS INNER JOIN ORGANIZATIONS_MEMBERS ON ORGANIZATIONS_PERMISSIONS.org_id=ORGANIZATIONS_MEMBERS.org_id WHERE ORGANIZATIONS_MEMBERS.user_id=:uid AND (ORGANIZATIONS_PERMISSIONS.permission LIKE :permission1 OR ORGANIZATIONS_PERMISSIONS.permission="*" OR RIGHT(ORGANIZATIONS_PERMISSIONS.permission, 1)="*" AND :permission2 LIKE CONCAT(LEFT(ORGANIZATIONS_PERMISSIONS.permission, LENGTH(ORGANIZATIONS_PERMISSIONS.permission) - 1), "%"))');
             $db_query->execute(['uid' => $user_id, 'permission1' => $permission_name, 'permission2' => $permission_name]);
             $status = ($db_query->fetch()) ? true : false;
@@ -439,7 +437,18 @@ if ($is_https) {
             return $placeholder;
         }
 
-        $base_dir = realpath($target_root_dir);
+        # Previous code #############################################
+        #
+        # $base_dir = realpath($target_root_dir);
+        #
+        # Temporary workaround ######################################
+        $base_dir = realpath(match ($target_root_dir) {
+            '../img/articles/header' => StorageHandler::objectPath('articles/img/header'),
+            '../img/problemsets/header' => StorageHandler::objectPath('content/img/header'),
+            default => $target_root_dir
+        });
+        #############################################################
+
         if (!$base_dir || !is_dir($base_dir)) {
             log_insert('debug', get_real_client_ip(), 'load_img_input(): Base directory doesn\'t exist', 'load_img_input(): Base directory doesn\'t exist');
             return $placeholder;
@@ -456,7 +465,7 @@ if ($is_https) {
 
             if (
                 getimagesize($img["tmp_name"]) == false
-                || ($img["size"] > 20000000 || StorageHandler::size($img["tmp_name"]) > 20000000)
+                || ($img["size"] > 20000000 || filesize($img["tmp_name"]) > 20000000)
                 || !array_key_exists($mime_type, $allowed_types)
             ) {
                 log_insert('debug', get_real_client_ip(), 'load_img_input(): Improper file format', 'load_img_input(): Improper file format');

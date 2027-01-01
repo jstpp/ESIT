@@ -82,30 +82,33 @@ try {
     ]);
 }
 
-    # StorageHandler::copyDirectory():
+    # StorageHandler: copy and delete an isolated storage fixture.
+$fixture = 'diagnostics/' . bin2hex(random_bytes(12));
 try {
-    if (!StorageHandler::copyDirectory(__DIR__ . "/../tests_temp/dir_A", __DIR__ . "/../tests_temp/dir_B/copied")) {
-        throw new Exception();
+    if (
+        !StorageHandler::mkdir($fixture . '/source', 0700, true)
+        || StorageHandler::put($fixture . '/source/test.txt', 'ESIT') !== 4
+        || !StorageHandler::copyDirectory($fixture . '/source', $fixture . '/copy')
+        || StorageHandler::get($fixture . '/copy/test.txt') !== 'ESIT'
+        || !StorageHandler::deleteDirectory($fixture . '/copy')
+        || is_dir(StorageHandler::objectPath($fixture . '/copy'))
+    ) {
+        throw new RuntimeException('Storage copy or delete failed.');
     }
 } catch (Throwable $t) {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "StorageHandler::copyDirectory() doesn't work as expected!"
+        "content" => "StorageHandler::copyDirectory() or deleteDirectory() doesn't work as expected!"
     ]);
-}
-
-    # StorageHandler::deleteDirectory():
-try {
-    if (!StorageHandler::deleteDirectory(__DIR__ . "/../tests_temp/dir_B/copied")) {
-        throw new Exception();
+} finally {
+    try {
+        if (is_dir(StorageHandler::objectPath($fixture))) {
+            StorageHandler::deleteDirectory($fixture);
+        }
+    } catch (Throwable $t) {
+        extended_exception_handler($t);
     }
-} catch (Throwable $t) {
-    extended_exception_handler($t);
-    array_push($results, [
-        "category" => "error",
-        "content" => "StorageHandler::deleteDirectory() doesn't work as expected!"
-    ]);
 }
 
     # content_type_identification():

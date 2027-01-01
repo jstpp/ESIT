@@ -69,33 +69,18 @@ else
             find "$SCRIPT_DIR/../public/portal"  -type d -exec chmod 0755 {} +
             find "$SCRIPT_DIR/../public/portal"  -type f -exec chmod 0644 {} +
 
-            # Create missing directories
-            mkdir "$SCRIPT_DIR/../public/img/articles/"
-            mkdir "$SCRIPT_DIR/../public/img/articles/header/"
-            mkdir "$SCRIPT_DIR/../public/img/articles/content/"
-            mkdir "$SCRIPT_DIR/../public/include/resources/"
-            mkdir "$SCRIPT_DIR/../public/include/js/"
-            mkdir "$SCRIPT_DIR/../public/img/problemsets/"
-            mkdir "$SCRIPT_DIR/../public/img/problemsets/header/"
-            mkdir "$SCRIPT_DIR/../public/img/plugins/"
-            mkdir "$SCRIPT_DIR/../include/plugins/"
-            mkdir "$SCRIPT_DIR/../include/worker/alg"
-            mkdir "$SCRIPT_DIR/../include/worker/ctf"
-            mkdir "$SCRIPT_DIR/../include/worker/ctf-private"
-            mkdir "$SCRIPT_DIR/../include/worker/solutions"
-            mkdir "$SCRIPT_DIR/../include/storage"
-            mkdir "$SCRIPT_DIR/../include/storage/video"
-
+            # Initialize storage for a fresh installation.
+            storage="$SCRIPT_DIR/../storage"
+            (umask 027; mkdir -p "$storage"/content/{alg,ctf-public,ctf-private,submissions,video,img/header} \
+                "$storage"/articles/img/{header,content} "$storage"/portal/{page_blocks,resources} "$storage"/logs/worker) || return 1
+            cp -n "$SCRIPT_DIR/../public/portal/elements/"*.html "$storage/portal/page_blocks/" || return 1
+            chmod 2770 "$storage/logs/worker"
+            mkdir -p "$SCRIPT_DIR/../public/include/js" "$SCRIPT_DIR/../public/img/plugins" \
+                "$SCRIPT_DIR/../include/plugins" "$SCRIPT_DIR/../public/img/articles/"{header,content} \
+                "$SCRIPT_DIR/../public/img/problemsets/header"
             chmod -R 0750 "$SCRIPT_DIR/../public/img"
-            chmod -R 0750 "$SCRIPT_DIR/../public/include/resources"
             chmod -R 0755 "$SCRIPT_DIR/../public/include/js"
-            chmod -R 0750 "$SCRIPT_DIR/../public/img/plugins/"
-            chmod -R 0775 "$SCRIPT_DIR/../include/plugins/"
-            chmod -R 0750 "$SCRIPT_DIR/../include/worker/alg"
-            chmod -R 0750 "$SCRIPT_DIR/../include/worker/ctf"
-            chmod -R 0750 "$SCRIPT_DIR/../include/worker/ctf-private"
-            chmod -R 0750 "$SCRIPT_DIR/../include/worker/solutions"
-            chmod -R 0750 "$SCRIPT_DIR/../include/storage/video"
+            chmod -R 0775 "$SCRIPT_DIR/../include/plugins"
 
             # Run docker
             H_UID=$(id -u) H_GID=$(id -g) docker compose -f "$SCRIPT_DIR/../compose.yaml" up --force-recreate --build

@@ -263,9 +263,9 @@
         $reportPath = __DIR__ . '/../diagnostics/reports/latest.json';
         $report = is_readable($reportPath) ? json_decode(file_get_contents($reportPath), true) : null;
     ?>
-    <?php if (!is_array($report)): ?>
+    <?php if (!is_array($report)) : ?>
         <p><i><?= __("No PHPUnit testing report available.") ?></i></p>
-    <?php else: ?>
+    <?php else : ?>
         <?php
         [$class, $label] = match ($report['status'] ?? '') {
             'passed' => ['diag_info', __("All tests passed")],
@@ -273,7 +273,7 @@
             'failed' => ['diag_error', __("Tests failed")],
             default => ['diag_error', __("Runner error")]
         };
-        ?>
+    ?>
         <div class="diagnostics_feedback <?= $class ?>">
             <div style="display: flex; align-items: center; gap: 1vmax;">
                 <div class="circle pulse" style="width: 1vmax;"></div>

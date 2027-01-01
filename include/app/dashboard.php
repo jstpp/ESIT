@@ -81,14 +81,14 @@
         width: 97%;
         transition: 0.3s;
         min-height: 13vmax;
-        box-shadow: 0 0 0.1vmax 0.2vmax var(--container-hover-bg);
+        box-shadow: 0 0.1vmax 0.3vmax 0.1vmax var(--container-hover-bg);
         border-radius: 0.5vw;
         background-color: var(--bg);
         overflow: hidden;
     }
 
     .dashboard_content_set:hover {
-        box-shadow: 0 0 0.1vmax 0.2vmax var(--highlight-color);
+        box-shadow: 0 0.1vmax 0.3vmax 0.1vmax var(--highlight-color);
         cursor: pointer;
     }
 
@@ -295,7 +295,7 @@
 </div>
 <div style="display: flex;">
     <div id="dashboard_main" role="group" style="min-width: 72%; display: flex; flex-direction: column; align-items: stretch;">
-        <div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%);">
+        <div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%); color: white;">
             <?php
                 $org_window_header = !isset($_SESSION['AUTH_ORG']) ? __("Find or create an organization to publish own content!") : htmlentities($_SESSION['AUTH_ORG']['organization_name']);
             ?>

@@ -126,6 +126,9 @@ try {
     );
 
     foreach ($permissions as $permission) {
+        if (!has_permission($permission)) {
+            continue;
+        }
         $db_query->execute([
             'rid' => $rid,
             'permission' => $permission

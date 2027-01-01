@@ -69,7 +69,7 @@
     }
 </style>
 
-<div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%);">
+<div class="window organization_window" style="background: #2a379b; background: linear-gradient(35deg,rgba(42, 55, 155, 1) 10%, var(--highlight-color) 100%); color: white;">
     <?php
         $org_window_header = !isset($_SESSION['AUTH_ORG']) ? __("Find or create an organization to publish own content!") : htmlentities($_SESSION['AUTH_ORG']['organization_name']);
     ?>

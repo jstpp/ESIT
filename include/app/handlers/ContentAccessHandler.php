@@ -6,12 +6,10 @@ final class ContentAccessHandler
         int $set_id,
         PDO $pdo,
         ?array $set = null
-    ): array
-    {
+    ): array {
         $status = array('is_available' => false, 'condition_title' => 'Unknown', 'condition_id' => -1);
 
-        if ($set===null)
-        {
+        if ($set === null) {
             $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID = :sid');
             $db_query->execute(['sid' => $set_id]);
             $set = $db_query->fetch();
@@ -84,15 +82,16 @@ final class ContentAccessHandler
             $status['is_available'] = false;
             return $status;
         }
-        
+
         $status = self::getProblemsetAvailabilityConditions($set_id, $pdo, $set);
-        if (has_permission("main.channels." . $set['channel_id'] . ".read") 
+        if (
+            has_permission("main.channels." . $set['channel_id'] . ".read")
             || has_permission("main.channels." . $set['channel_id'] . ".write")
-            || has_permission("main.channels." . $set['channel_id'] . ".manage")) 
-            {
+            || has_permission("main.channels." . $set['channel_id'] . ".manage")
+        ) {
                 $status['is_available'] = true;
                 return $status;
-            }
+        }
 
         return $status;
     }
@@ -132,7 +131,7 @@ final class ContentAccessHandler
         if (!$row || !in_array((int)$row['type'], $types, true)) {
             return false;
         }
-            
+
         if ($mode === 3) {
             return in_array((int)$row['type'], [1, 8], true) && has_permission('main.solutions.exec.recheck');
         }
@@ -144,9 +143,9 @@ final class ContentAccessHandler
             return false;
         }
 
-        $can_preview = ($mode === 2) && ($row['author_id'] === $_SESSION['AUTH_ID'] 
+        $can_preview = ($mode === 2) && ($row['author_id'] === $_SESSION['AUTH_ID']
         || has_permission('main.display.all_resources')
-        || has_permission("main.channels." . $row['channel_id'] . ".read") 
+        || has_permission("main.channels." . $row['channel_id'] . ".read")
         || has_permission("main.channels." . $row['channel_id'] . ".write")
         || has_permission("main.channels." . $row['channel_id'] . ".manage")
         );

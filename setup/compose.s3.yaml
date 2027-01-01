@@ -1,0 +1,22 @@
+# Optional isolated development storage.
+
+######################################################
+# !!! Do not publish its ports on a public host. !!! #
+######################################################
+
+services:
+  s3:
+    image: chrislusf/seaweedfs:4.51
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: esit-test
+      AWS_SECRET_ACCESS_KEY: esit-test-secret
+      S3_BUCKET: esit-test
+    volumes:
+      - s3-data:/data
+    networks:
+      - data-network
+    restart: unless-stopped
+
+volumes:
+  s3-data: 

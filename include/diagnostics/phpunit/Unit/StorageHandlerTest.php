@@ -9,17 +9,22 @@ final class StorageHandlerTest extends TestCase
 {
     private string $root;
     private string $output;
+    private array $env;
 
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/esit-phpunit-' . bin2hex(random_bytes(12));
         self::assertTrue(mkdir($this->root, 0700));
+        $this->env = $_ENV;
+        $_ENV['STORAGE_DRIVER'] = 'local';
+        $_ENV['STORAGE_LOCAL_ROOT'] = $this->root;
         $this->output = $this->root . '/out';
         self::assertTrue(mkdir($this->output, 0700));
     }
 
     protected function tearDown(): void
     {
+        $_ENV = $this->env;
         if (isset($this->root) && is_dir($this->root)) {
             $files = new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator($this->root, FilesystemIterator::SKIP_DOTS),
@@ -50,7 +55,7 @@ final class StorageHandlerTest extends TestCase
 
     public function testRoundTripBinaryFile(): void
     {
-        $path = $this->root . '/data.bin';
+        $path = 'data.bin';
         $bytes = "ESIT\x00\xff";
         self::assertSame(strlen($bytes), StorageHandler::put($path, $bytes));
         self::assertTrue(StorageHandler::exists($path));
@@ -62,8 +67,8 @@ final class StorageHandlerTest extends TestCase
 
     public function testFopenReadsCorrectContent(): void
     {
-        $path = $this->root . '/file.txt';
-        file_put_contents($path, 'ESIT');
+        $path = 'file.txt';
+        file_put_contents(StorageHandler::objectPath($path), 'ESIT');
         $stream = StorageHandler::fopen($path, 'rb');
         self::assertIsResource($stream);
         try {
@@ -73,11 +78,18 @@ final class StorageHandlerTest extends TestCase
         }
     }
 
+    public function testReadfileOutputsStorageObject(): void
+    {
+        self::assertSame(4, StorageHandler::put('download.txt', 'ESIT'));
+        $this->expectOutputString('ESIT');
+        self::assertSame(4, StorageHandler::readfile('download.txt'));
+    }
+
     public function testCopyDirectoryPreservesNestedContent(): void
     {
         mkdir($this->root . '/source/nested', 0700, true);
         file_put_contents($this->root . '/source/nested/file.txt', 'payload');
-        self::assertTrue(StorageHandler::copyDirectory($this->root . '/source', $this->root . '/copy'));
+        self::assertTrue(StorageHandler::copyDirectory('source', 'copy'));
         self::assertSame('payload', file_get_contents($this->root . '/copy/nested/file.txt'));
     }
 
@@ -85,9 +97,9 @@ final class StorageHandlerTest extends TestCase
     {
         mkdir($this->root . '/tree/nested', 0700, true);
         file_put_contents($this->root . '/tree/nested/file.txt', 'payload');
-        self::assertTrue(StorageHandler::deleteDirectory($this->root . '/tree'));
+        self::assertTrue(StorageHandler::deleteDirectory('tree'));
         self::assertDirectoryDoesNotExist($this->root . '/tree');
-        self::assertFalse(StorageHandler::deleteDirectory($this->root . '/missing'));
+        self::assertFalse(StorageHandler::deleteDirectory('missing'));
     }
 
     public function testExtractsValidZip(): void
@@ -113,6 +125,45 @@ final class StorageHandlerTest extends TestCase
         ));
     }
 
+    public function testObjectPathWithLocalBackend(): void
+    {
+        $key = StorageHandler::contentDir('alg', 42) . '/pdf/42.pdf';
+        self::assertSame('content/alg/42/pdf/42.pdf', $key);
+        self::assertSame($this->root . '/' . $key, StorageHandler::objectPath($key));
+        self::assertTrue(StorageHandler::mkdir(dirname($key), 0700, true));
+        self::assertSame(4, StorageHandler::put($key, 'ESIT'));
+        self::assertSame('ESIT', StorageHandler::get($key));
+        $this->expectException(InvalidArgumentException::class);
+        StorageHandler::objectPath('../outside.bin');
+    }
+
+    public function testAbsolutePathIsNotAKey(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        StorageHandler::get($this->root . '/file.txt');
+    }
+
+    public function testWorkerArchiveLayout(): void
+    {
+        $root = StorageHandler::contentDir('alg', 42);
+        foreach (['in/1.in', 'out/1.out', 'sqlite/1.sqlite', 'pdf/42.pdf'] as $name) {
+            self::assertTrue(StorageHandler::mkdir($root . '/' . dirname($name), 0700, true));
+            self::assertSame(4, StorageHandler::put($root . '/' . $name, 'ESIT'));
+        }
+        $bytes = StorageHandler::zipDirectories($root, ['in', 'out', 'sqlite']);
+        self::assertSame(strlen($bytes), StorageHandler::put('worker.zip', $bytes));
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open(StorageHandler::objectPath('worker.zip')));
+        try {
+            foreach (['in/1.in', 'out/1.out', 'sqlite/1.sqlite'] as $name) {
+                self::assertSame('ESIT', $zip->getFromName($name));
+            }
+            self::assertFalse($zip->locateName('pdf/42.pdf'));
+        } finally {
+            $zip->close();
+        }
+    }
+
     #[DataProvider('unsafeNames')]
     public function testRejectsTraversal(string $entry): void
     {
@@ -128,6 +179,8 @@ final class StorageHandlerTest extends TestCase
             'parent directory' => ['../outside.txt'],
             'backslash traversal' => ['..\\outside.txt'],
             'nested parent' => ['nested/../../outside.txt'],
+            'parent segment' => ['nested/..'],
+            'absolute' => ['/outside.txt'],
         ];
     }
 

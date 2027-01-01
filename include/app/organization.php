@@ -295,20 +295,20 @@ if (!is_logged_in()) {
         ');
         $db_query->execute(['oid' => $org['ORG_ID']]);
 
-        while ($invitation = $db_query->fetch()) {
-            ?>
+    while ($invitation = $db_query->fetch()) {
+        ?>
         <div class="invitation_item" data-oid="<?= (int) $invitation['org_id'] ?>" hidden>
             <input type="text" class="forminput" value="<?= htmlentities($invitation['url']) ?>" onclick="this.select();" style="width: 98%;" readonly>
             <br />
             <small>
-                <?= __("Expires") ?>:
-                <?= htmlentities($invitation['expires_at']) ?>
+            <?= __("Expires") ?>:
+            <?= htmlentities($invitation['expires_at']) ?>
                 &emsp;
-                <?= __("Remaining uses") ?>:
-                <?= (int) $invitation['uses_left'] ?>
+            <?= __("Remaining uses") ?>:
+            <?= (int) $invitation['uses_left'] ?>
             </small>
         </div>
-        <?php } ?>
+    <?php } ?>
 
     <a class="button" onclick="document.getElementById('active_invitations_dialog').close();"><?= __("Close") ?></a>
     <script>
@@ -340,8 +340,14 @@ if (!is_logged_in()) {
                             <?= htmlentities($org_verified ? __("Verified organization") : __("Awaiting verification")) ?>
                         </span>
                     </div>
-                    <a class="button" style="text-align: center; margin-right: 0;" onclick="open_active_invitations_dialog(<?= (int) $org_id ?>);"><?= __('Invitations') ?></a>
-                    <a class="button" style="margin-right: 0;" onclick="open_invitation_dialog(<?= (int) $org_id ?>);"><?= __('Invite') ?></a>
+                    <?php
+                    if (get_org()['role'] === "leader") {
+                        ?>
+                        <a class="button" style="text-align: center; margin-right: 0;" onclick="open_active_invitations_dialog(<?= (int) $org_id ?>);"><?= __('Invitations') ?></a>
+                        <a class="button" style="margin-right: 0;" onclick="open_invitation_dialog(<?= (int) $org_id ?>);"><?= __('Invite') ?></a>
+                        <?php
+                    }
+                    ?>
                 </div>
 
                 <p class="org_description"><?= htmlentities($org['organization_description'] !== '' ? $org['organization_description'] : __("No description.")) ?></p>

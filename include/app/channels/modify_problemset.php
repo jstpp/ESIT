@@ -18,10 +18,12 @@ $db_query = $pdo->prepare('SELECT channel_id FROM PROBLEMSETS WHERE SET_ID=:sid'
 $db_query->execute(['sid' => $sid]);
 $cid = $db_query->fetch()['channel_id'];
 
-if (!is_logged_in() 
+if (
+    !is_logged_in()
     || (!has_permission('main.channels.modify_problemset')
         && !has_permission('main.channels.' . $cid . ".write")
-        && !has_permission('main.channels.' . $cid . ".manage"))) {
+        && !has_permission('main.channels.' . $cid . ".manage"))
+) {
     kick();
 }
 

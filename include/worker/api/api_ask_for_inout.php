@@ -4,34 +4,10 @@
     header("Access-Control-Allow-Methods: POST");
     header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-function zip_inout($problem_id, string $searchdir = "alg"): string
+function zip_inout(int $problem_id, string $searchdir = 'alg'): string
 {
-    $pathdir = __DIR__ . '/../' . $searchdir . '/' . $problem_id . '/';
-    $zipcreated = __DIR__ . '/../' . $searchdir . '/' . $problem_id . "/" . $problem_id . ".zip";
-    $zip = new ZipArchive();
-
-    if ($zip -> open($zipcreated, ZipArchive::CREATE) === true) {
-        $files = scandir($pathdir);
-        foreach ($files as $file) {
-            if ($file == '.' || $file == '..') {
-                continue;
-            }
-            $zip -> addEmptyDir($file);
-            if (is_dir($pathdir . $file)) {
-                $dir = opendir($pathdir . $file);
-                while ($next_file = readdir($dir)) {
-                    if ($next_file == '.' || $next_file == '..') {
-                        continue;
-                    }
-                    if (StorageHandler::exists($pathdir . $file . "/" . $next_file)) {
-                        $zip -> addFile($pathdir . $file . "/" . $next_file, $file . "/" . $next_file);
-                    }
-                }
-            }
-        }
-        $zip ->close();
-    }
-    return $zipcreated;
+    $key = StorageHandler::contentDir($searchdir, $problem_id);
+    return StorageHandler::zipDirectories($key, $searchdir === 'alg' ? ['in', 'out', 'sqlite'] : ['files']);
 }
 
 $raw = file_get_contents('php://input');
@@ -56,12 +32,17 @@ if ($pid <= 0) {
     die;
 }
 
-if (is_dir(__DIR__ . '/../alg/' . $content['problem_id'] . "/")) {
-    echo(base64_encode(StorageHandler::get(zip_inout($content['problem_id']))));
-} elseif (is_dir(__DIR__ . '/../ctf-private/' . $content['problem_id'] . "/")) {
-    echo(base64_encode(StorageHandler::get(zip_inout($content['problem_id'], "ctf-private"))));
-} else {
-    http_response_code(404);
-    echo('Problem (' . $content["problem_id"] . ') inout not found. Directory for problem ' . $content['problem_id'] . ' doesn\'t exist');
-    die;
+try {
+    if (is_dir(StorageHandler::objectPath(StorageHandler::contentDir('alg', $pid)))) {
+        echo base64_encode(zip_inout($pid));
+    } elseif (is_dir(StorageHandler::objectPath(StorageHandler::contentDir('ctf-private', $pid)))) {
+        echo base64_encode(zip_inout($pid, 'ctf-private'));
+    } else {
+        http_response_code(404);
+        exit;
+    }
+} catch (Throwable $t) {
+    extended_exception_handler($t);
+    http_response_code(500);
+    exit;
 }

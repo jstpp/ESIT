@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
-if (PHP_SAPI !== 'cli' || $argc !== 3) exit(2);
+if (PHP_SAPI !== 'cli' || $argc !== 3) {
+    exit(2);
+}
 
 $exitCode = (int) $argv[2];
 

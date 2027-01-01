@@ -5,58 +5,57 @@
     $purifier_config->set('Cache.DefinitionImpl', null);
     $purifier = new HTMLPurifier($purifier_config);
 
-    try {
-        if (!is_logged_in()) {
-            kick();
-        }
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            kick();
-        }
-
-            $oid = $_POST['oid'] ?? '';
-        if (!is_string($oid)) {
-            throw new Exception("OID is not string");
-        }
-
-            $mode = ($current_r !== 'submit_org_form') ? (strlen($oid) > 0 ? 'modify' : 'create') : 'submit_form';
-
-        if (!in_array($current_r, [$mode . '_organization', 'submit_org_form'])) {
-            throw new Exception("Incorrect mode");
-        }
-
-        foreach (['organization_name', 'description', 'organization_mail', 'organization_url'] as $field) {
-            if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
-                throw new Exception("Some variables unspecified");
-            }
-        }
-
-            $name = $purifier->purify(trim($_POST['organization_name']));
-            $description = $purifier->purify(trim($_POST['description']));
-            $mail = $purifier->purify(trim($_POST['organization_mail']));
-            $url = $purifier->purify(trim($_POST['organization_url']));
-            $isverified = (isset($_POST['isverified']) && $_POST['isverified']=="1") ? 1 : 0;
-
-        if (strlen($name) === 0) {
-            throw new Exception("Incorrect name format");
-        }
-        if (strlen($mail) === 0 || !filter_var($mail, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("Incorrect mail format");
-        }
-        if (strlen($url) === 0 || !filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
-            throw new Exception("Incorrect url format");
-        }
-
-        if ($mode == 'modify') {
-            $oid = filter_var($oid, FILTER_VALIDATE_INT);
-            if ($oid === false || $oid <= 0) {
-                throw new Exception("Incorrect OID format");
-            }
-        }
-    } catch (Throwable $t)
-    {
-        redirect((has_permission('main.organizations.create') || has_permission('main.organizations.modify')) ? "index.php?p=admin&error#organizations" : "index.php?p=organization&error");
-        extended_exception_handler($t);
+try {
+    if (!is_logged_in()) {
+        kick();
     }
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        kick();
+    }
+
+        $oid = $_POST['oid'] ?? '';
+    if (!is_string($oid)) {
+        throw new Exception("OID is not string");
+    }
+
+        $mode = ($current_r !== 'submit_org_form') ? (strlen($oid) > 0 ? 'modify' : 'create') : 'submit_form';
+
+    if (!in_array($current_r, [$mode . '_organization', 'submit_org_form'])) {
+        throw new Exception("Incorrect mode");
+    }
+
+    foreach (['organization_name', 'description', 'organization_mail', 'organization_url'] as $field) {
+        if (!isset($_POST[$field]) || !is_string($_POST[$field])) {
+            throw new Exception("Some variables unspecified");
+        }
+    }
+
+        $name = $purifier->purify(trim($_POST['organization_name']));
+        $description = $purifier->purify(trim($_POST['description']));
+        $mail = $purifier->purify(trim($_POST['organization_mail']));
+        $url = $purifier->purify(trim($_POST['organization_url']));
+        $isverified = (isset($_POST['isverified']) && $_POST['isverified'] == "1") ? 1 : 0;
+
+    if (strlen($name) === 0) {
+        throw new Exception("Incorrect name format");
+    }
+    if (strlen($mail) === 0 || !filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+        throw new Exception("Incorrect mail format");
+    }
+    if (strlen($url) === 0 || !filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+        throw new Exception("Incorrect url format");
+    }
+
+    if ($mode == 'modify') {
+        $oid = filter_var($oid, FILTER_VALIDATE_INT);
+        if ($oid === false || $oid <= 0) {
+            throw new Exception("Incorrect OID format");
+        }
+    }
+} catch (Throwable $t) {
+    redirect((has_permission('main.organizations.create') || has_permission('main.organizations.modify')) ? "index.php?p=admin&error#organizations" : "index.php?p=organization&error");
+    extended_exception_handler($t);
+}
 
 try {
     $pdo->beginTransaction();
@@ -103,8 +102,7 @@ try {
 
         $org_id = $pdo->lastInsertId();
 
-        if (!has_permission('main.organizations.create'))
-        {
+        if (!has_permission('main.organizations.create')) {
             $db_query = $pdo->prepare('
                 INSERT INTO ORGANIZATIONS_MEMBERS
                 (org_id, user_id, role)

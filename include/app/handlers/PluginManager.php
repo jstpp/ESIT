@@ -123,18 +123,18 @@ class PluginManager
                 mkdir($dest_path, 0755, true);
             }
 
-            $repo_content = StorageHandler::get($repo_url);
+            $repo_content = file_get_contents($repo_url);
             if (!empty($repo_content)) {
-                StorageHandler::put($dest_path . "/" . $branch . ".zip", $repo_content);
+                file_put_contents($dest_path . "/" . $branch . ".zip", $repo_content);
             }
 
             if (StorageHandler::extractZip($dest_path . "/" . $branch . ".zip", __DIR__ . '/../../plugins/')) {
-                StorageHandler::delete($dest_path . "/" . $branch . ".zip");
-                StorageHandler::deleteDirectory($dest_path);
+                unlink($dest_path . "/" . $branch . ".zip");
+                StorageHandler::deleteLocalDirectory($dest_path);
                 rename($dest_path . "-" . $branch, $dest_path);
                 return true;
             } else {
-                StorageHandler::deleteDirectory($dest_path);
+                StorageHandler::deleteLocalDirectory($dest_path);
                 return false;
             }
         } catch (Throwable $t) {

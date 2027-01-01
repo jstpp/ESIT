@@ -12,7 +12,7 @@ if (!isset($_GET['page']) || !is_logged_in() || !has_permission('main.portal.mod
 
 try {
     if ($_GET['page'] == "portal_main") {
-        $file = StorageHandler::fopen("../include/elements/main_page_content.html", "w");
+        $file = StorageHandler::fopen('portal/page_blocks/main_page_content.html', "w");
         if (!$file) {
             throw new Exception("modify_content.php: StorageHandler::fopen of main_page_content.html failed");
         }
@@ -23,7 +23,7 @@ try {
             throw new Exception("modify_content.php: fclose failed.");
         }
     } elseif ($_GET['page'] == "portal_faq") {
-        $file = StorageHandler::fopen("../include/elements/faq_content.html", "w");
+        $file = StorageHandler::fopen('portal/page_blocks/faq_content.html', "w");
         if (!$file) {
             throw new Exception("modify_content.php: StorageHandler::fopen of faq_content.html failed");
         }
@@ -34,7 +34,7 @@ try {
             throw new Exception("modify_content.php: fclose failed.");
         }
     } elseif ($_GET['page'] == "portal_contact") {
-        $file = StorageHandler::fopen("../include/elements/contact_info.html", "w");
+        $file = StorageHandler::fopen('portal/page_blocks/contact_info.html', "w");
         if (!$file) {
             throw new Exception("modify_content.php: StorageHandler::fopen of contact_info.html failed");
         }

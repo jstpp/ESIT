@@ -61,13 +61,14 @@ try {
         exit;
     }
 
-    $filetowrite = $imageFolder . date('Ymd_His') . '_' . bin2hex(random_bytes(16)) . '.' . $extension;
+    $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(16)) . '.' . $extension;
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on' ? "https://" : "http://";
     $baseurl = $protocol . $_SERVER["HTTP_HOST"] . rtrim(dirname($_SERVER['REQUEST_URI']), "/") . "/";
+    $filetowrite = StorageHandler::objectPath('articles/img/content/' . $filename);
 
     if (move_uploaded_file($temp['tmp_name'], $filetowrite)) {
         header('Content-Type: application/json');
-        echo json_encode(array('location' => $baseurl . $filetowrite));
+        echo json_encode(array('location' => $baseurl . $imageFolder . $filename));
     } else {
         header("HTTP/1.1 500 Server Error - Failed to save file.");
         exit;
