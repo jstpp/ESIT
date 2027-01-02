@@ -22,9 +22,12 @@ final class RolesManager
 
     public static function get_role_id_using_name(string $role_name): int|false
     {
+        global $pdo;
+
         $db_query = $pdo->prepare('SELECT * FROM ROLES WHERE role_name=:rname');
         $db_query->execute(['rname' => $role_name]);
-        return $db_query->fetch()['ROLE_ID'];
+        $result = $db_query->fetch();
+        return (isset($result['ROLE_ID'])) ? $result['ROLE_ID'] : false;
     }
 
     public static function give_role_to_user($user_id = 0, $role_id): bool
@@ -39,7 +42,7 @@ final class RolesManager
         }
 
         $db_query = $pdo->prepare('SELECT * FROM ROLES WHERE ROLE_ID=:rid');
-        $db_query->execute(['rid' => $_POST['rid']]);
+        $db_query->execute(['rid' => $role_id]);
         $role = $db_query->fetch();
 
         if (!isset($role['ROLE_ID'])) {
@@ -69,7 +72,7 @@ final class RolesManager
         }
 
         $db_query = $pdo->prepare('SELECT * FROM ROLES WHERE ROLE_ID=:rid');
-        $db_query->execute(['rid' => $_POST['rid']]);
+        $db_query->execute(['rid' => $role_id]);
         $role = $db_query->fetch();
 
         if (!isset($role['ROLE_ID'])) {

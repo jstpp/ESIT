@@ -285,10 +285,16 @@ function sql_result_signature(string $json): array
 }
 
     $sid = filter_var($_GET['sid'] ?? null, FILTER_VALIDATE_INT);
+
+    $db_query = $pdo->prepare('SELECT channel_id AS cid FROM PROBLEMSETS WHERE SET_ID=:sid');
+    $db_query->execute(['sid' => $sid]);
+    $xcid = $db_query->fetch();
+    $cid = isset($xcid['cid']) ? $xcid['cid'] : null;
+
 if (
     (!has_permission('main.channels.add_content')
-    && !has_permission('main.channels.' . $_GET['cid'] . ".write")
-    && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))
+    && !has_permission('main.channels.' . $cid . ".write")
+    && !has_permission('main.channels.' . $cid . ".manage"))
     || !$sid
     || $sid <= 0
 ) {

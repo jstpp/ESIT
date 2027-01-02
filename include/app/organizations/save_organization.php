@@ -6,7 +6,6 @@
     $purifier = new HTMLPurifier($purifier_config);
 
 try {
-    die;
     if (!is_logged_in()) {
         kick();
     }
@@ -137,22 +136,14 @@ try {
     );
 
     if ($isverified === 1) {
-        try {
-            foreach ($cc_permissions as $perm) {
-                $db_query = $pdo->prepare("INSERT INTO ORGANIZATION_PERMISSIONS (org_id, permission) VALUES (:oid, :perm)");
-                $db_query->execute(['oid' => $oid, 'perm' => $perm]);
-            }
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
+        foreach ($cc_permissions as $perm) {
+            $db_query = $pdo->prepare("INSERT INTO ORGANIZATIONS_PERMISSIONS (org_id, permission) VALUES (:oid, :perm)");
+            $db_query->execute(['oid' => $oid, 'perm' => $perm]);
         }
     } else {
-        try {
-            foreach ($cc_permissions as $perm) {
-                $db_query = $pdo->prepare("DELETE FROM ORGANIZATION_PERMISSIONS WHERE org_id=:oid AND permission=:perm)");
-                $db_query->execute(['oid' => $oid, 'perm' => $perm]);
-            }
-        } catch (Throwable $t) {
-            extended_exception_handler($t);
+        foreach ($cc_permissions as $perm) {
+            $db_query = $pdo->prepare("DELETE FROM ORGANIZATIONS_PERMISSIONS WHERE org_id=:oid AND permission=:perm");
+            $db_query->execute(['oid' => $oid, 'perm' => $perm]);
         }
     }
 

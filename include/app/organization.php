@@ -312,6 +312,7 @@ if (!is_logged_in()) {
             <?= (int) $invitation['uses_left'] ?>
             </small>
         </div>
+        <?php } ?>
 
     <a class="button" onclick="document.getElementById('active_invitations_dialog').close();"><?= __("Close") ?></a>
     <script>
@@ -331,7 +332,6 @@ if (!is_logged_in()) {
     </script>
 </dialog>
             <?php
-        }
     }
     ?>
 <div id="org_panel">
