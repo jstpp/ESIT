@@ -122,8 +122,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
             if (!has_permission($script_config['permission'])) {
                 kick();
             }
-            if (!isset($_POST['confirm']) || $_POST['confirm']!=1)
-            {
+            if (!isset($_POST['confirm']) || $_POST['confirm'] != 1) {
                 $_POST['redirect'] = $_SERVER['REQUEST_URI'];
                 $_POST['event_description'] = __('You are about to join organization with given invitation.');
                 include_once(__DIR__ . '/../../include/app/settings/confirmation_page.php');

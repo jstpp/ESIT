@@ -307,7 +307,7 @@ final class StorageHandler
         return self::copyLocalDirectory(self::objectPath($src), self::objectPath($dst));
     }
 
-    private static function copyLocalDirectory(string $source, string $target): bool
+    public static function copyLocalDirectory(string $source, string $target): bool
     {
         if (is_link($source) || is_link($target) || !is_dir($source)) {
             return false;
