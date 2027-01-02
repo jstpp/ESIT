@@ -301,11 +301,11 @@ if (
     kick();
 }
 
-    $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID=:setid AND author_id=:aid');
+    $db_query = $pdo->prepare('SELECT * FROM PROBLEMSETS WHERE SET_ID=:setid');
     $db_query->execute(['setid' => $sid, 'aid' => $_SESSION['AUTH_ID']]);
     $row = $db_query->fetch();
 
-if (!$row && !has_permission('main.channels.' . $cid . ".write") && !has_permission('main.channels.' . $cid . ".manage")) {
+if (!$row) {
     kick();
 }
 
@@ -588,7 +588,7 @@ try {
 
 try {
     $db_query = $pdo->prepare('INSERT INTO NOTIFICATIONS (user_id, content) SELECT f.user_id, :content FROM FOLLOWS f WHERE f.channel_id = :cid');
-    $db_query->execute(['content' => 'New problems in channels followed by You.', 'cid' => $row['channel_id']]);
+    $db_query->execute(['content' => 'New problems in channels followed by You.', 'cid' => $cid]);
 } catch (Throwable $t) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
