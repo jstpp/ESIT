@@ -136,9 +136,25 @@ try {
     );
 
     if ($isverified === 1) {
+        $db_query = $pdo->prepare('
+            INSERT INTO ORGANIZATIONS_PERMISSIONS
+                (org_id, permission)
+            SELECT :oid1, :perm1
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM ORGANIZATIONS_PERMISSIONS
+                WHERE org_id = :oid2
+                AND permission = :perm2
+            )
+        ');
+
         foreach ($cc_permissions as $perm) {
-            $db_query = $pdo->prepare("INSERT INTO ORGANIZATIONS_PERMISSIONS (org_id, permission) VALUES (:oid, :perm)");
-            $db_query->execute(['oid' => $oid, 'perm' => $perm]);
+            $db_query->execute([
+                'oid1' => $oid,
+                'perm1' => $perm,
+                'oid2' => $oid,
+                'perm2' => $perm
+            ]);
         }
     } else {
         foreach ($cc_permissions as $perm) {

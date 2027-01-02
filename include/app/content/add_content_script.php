@@ -72,7 +72,7 @@ function process_content_save(array $file, string $mode, int $cid): string
 
 if (
     (!$cid
-    || !has_permission('main.channels.add_problem')
+    || !has_permission('main.channels.add_content')
     && !has_permission('main.channels.' . $cid . ".write")
     && !has_permission('main.channels.' . $cid . ".manage"))
     || !$sid

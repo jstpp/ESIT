@@ -37,7 +37,7 @@ if (boolval(get_misc_value('plugin_debugging'))) {
         'modify_config'             => ['mode' => 'interactive', 'permission' => 'main.admin.modify_config', 'path' => 'app/config/modify_config.php', 'csrf_token_required' => true],
         'create_channel'            => ['mode' => 'interactive', 'permission' => 'main.channels.create_channel', 'path' => 'app/channels/create_channel.php', 'csrf_token_required' => true],
         'archive_channel'           => ['mode' => 'interactive', 'permission' => 'main.channels.archive_channel', 'path' => 'app/channels/archive_channel.php', 'required' => ['cid'], 'csrf_token_required' => true],
-        'create_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.create_problemset', 'path' => 'app/channels/create_problemset.php', 'required' => ['cid'], 'csrf_token_required' => true],
+        'create_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.%', 'path' => 'app/channels/create_problemset.php', 'required' => ['cid'], 'csrf_token_required' => true],
         'modify_problemset'         => ['mode' => 'interactive', 'permission' => 'main.channels.%', 'path' => 'app/channels/modify_problemset.php', 'required' => ['sid'], 'csrf_token_required' => true],
         'update_channel_layout'     => ['mode' => 'non-interactive', 'permission' => 'main.channels.%', 'path' => 'app/channels/update_channel_layout.php', 'required' => ['cid'], 'csrf_token_required' => true],
         'download_plugin'           => ['mode' => 'interactive', 'permission' => 'main.download_plugin', 'path' => 'app/plugins/download_plugin.php', 'csrf_token_required' => true],

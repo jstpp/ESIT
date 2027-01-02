@@ -37,8 +37,8 @@ if (!is_logged_in()) {
         'organization'   => ['permission' => 'main.display.organization', 'path' => 'organization.php'],
         'addpost'        => ['permission' => 'main.display.portal.addpost', 'path' => 'portal/addpost.php'],
         'modifypost'     => ['permission' => 'main.display.portal.modifypost', 'path' => 'portal/modifypost.php'],
-        'addproblem'     => ['permission' => 'main.display.channels.addproblem', 'path' => 'add_problem.php'],
-        'addcontent'     => ['permission' => 'main.display.channels.addcontent', 'path' => 'add_content.php'],
+        'addproblem'     => ['permission' => 'main.display.%', 'path' => 'add_problem.php'],
+        'addcontent'     => ['permission' => 'main.display.%', 'path' => 'add_content.php'],
         'check_the_form' => ['permission' => 'main.display.%', 'path' => 'check_the_form.php'],
         'video'          => ['permission' => 'main.display.video', 'path' => 'content/content_video.php'],
     ];

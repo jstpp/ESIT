@@ -292,7 +292,7 @@ function sql_result_signature(string $json): array
     $cid = isset($xcid['cid']) ? $xcid['cid'] : null;
 
 if (
-    (!has_permission('main.channels.add_content')
+    (!has_permission('main.channels.add_problem')
     && !has_permission('main.channels.' . $cid . ".write")
     && !has_permission('main.channels.' . $cid . ".manage"))
     || !$sid
@@ -305,7 +305,7 @@ if (
     $db_query->execute(['setid' => $sid, 'aid' => $_SESSION['AUTH_ID']]);
     $row = $db_query->fetch();
 
-if (!$row) {
+if (!$row && !has_permission('main.channels.' . $cid . ".write") && !has_permission('main.channels.' . $cid . ".manage")) {
     kick();
 }
 
