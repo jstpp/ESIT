@@ -285,7 +285,13 @@ function sql_result_signature(string $json): array
 }
 
     $sid = filter_var($_GET['sid'] ?? null, FILTER_VALIDATE_INT);
-if (!has_permission('main.channels.add_content') || !$sid || $sid <= 0) {
+if (
+    (!has_permission('main.channels.add_content')
+    && !has_permission('main.channels.' . $_GET['cid'] . ".write")
+    && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))
+    || !$sid
+    || $sid <= 0
+) {
     kick();
 }
 

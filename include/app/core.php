@@ -67,6 +67,7 @@ if ($is_https) {
     include_once(__DIR__ . "/handlers/RecoveryFunctionsHandler.php");
     include_once(__DIR__ . "/handlers/PluginManager.php");
     include_once(__DIR__ . "/handlers/ContentManager.php");
+    include_once(__DIR__ . "/handlers/RolesManager.php");
 
     ###############################################
     #            database connection              #
@@ -281,24 +282,6 @@ if ($is_https) {
     function is_logged_in(): bool
     {
         return isset($_SESSION['AUTH_ID']) && ($_SESSION['AUTH_2FA_VALID'] ?? false);
-    }
-
-    function get_roles($user_id = 0): array
-    {
-        global $pdo;
-
-        if (!isset($_SESSION['AUTH_ID'])) {
-            return [];
-        }
-        if ($user_id === 0) {
-            $user_id = $_SESSION['AUTH_ID'];
-        }
-
-        $db_query = $pdo->prepare('SELECT ROLES.* FROM ROLES INNER JOIN AFFILIATION ON ROLES.ROLE_ID=AFFILIATION.role_id WHERE AFFILIATION.user_id=:uid ORDER BY ROLES.priority');
-        $db_query->execute(['uid' => $user_id]);
-
-        $result = $db_query->fetchAll();
-        return (count($result) > 0) ? $result : [];
     }
 
     function get_org($user_id = 0): array

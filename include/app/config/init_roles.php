@@ -92,6 +92,7 @@ function load_initial_roles($pdo, $roles_set = null): bool
             'priority' => 15,
             'permissions' => array(
                 'main.portal.*',
+                'main.tinyupload',
                 'main.display.portal.*'
             )
         ),
@@ -103,9 +104,8 @@ function load_initial_roles($pdo, $roles_set = null): bool
             'priority' => 50,
             'permissions' => array(
                 'main.channels.create_channel',
-                'main.display.channels.addcontent',
-                'main.display.channels.addproblem',
                 'main.display.channels.creatorcenter',
+                'main.tinyupload',
                 'main.solutions.exec.silent'
             )
         ),

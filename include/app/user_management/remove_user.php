@@ -8,7 +8,7 @@ if (!is_logged_in() || !has_permission('main.user_management.remove_user')) {
 if ($uid === false || $uid === null) {
     kick();
 }
-if (get_roles($uid)[0]['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
+if (RolesManager::get_roles($uid)[0]['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
     kick();
 }
 

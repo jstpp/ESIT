@@ -33,7 +33,7 @@ if (empty(trim($_POST['name'])) || empty(trim($_POST['surname']))) {
 }
 
 try {
-    $actor_roles = get_roles();
+    $actor_roles = RolesManager::get_roles();
 
     if (empty($actor_roles)) {
         throw new Exception("Invalid user role.");

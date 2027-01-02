@@ -41,7 +41,7 @@ if ($row = $db_query->fetch()) {
         $_SESSION['AUTH_SURNAME'] = $row['surname'];
         $_SESSION['AUTH_MAIL'] = $row['mail'];
         $_SESSION['AUTH_LAST_LOGIN'] = $row['lastlogin'];
-        $_SESSION['AUTH_ROLE'] = get_roles($row['USER_ID'])[0];
+        $_SESSION['AUTH_ROLE'] = RolesManager::get_roles($row['USER_ID'])[0];
         $_SESSION['AUTH_2FA'] = ($row['2fa_secret'] != '-') ? true : false;
         $_SESSION['AUTH_2FA_SECRET'] = $row['2fa_secret'];
         $_SESSION['AUTH_2FA_VALID'] = !$_SESSION['AUTH_2FA'];

@@ -6,6 +6,7 @@
     $purifier = new HTMLPurifier($purifier_config);
 
 try {
+    die;
     if (!is_logged_in()) {
         kick();
     }
@@ -34,7 +35,16 @@ try {
         $description = $purifier->purify(trim($_POST['description']));
         $mail = $purifier->purify(trim($_POST['organization_mail']));
         $url = $purifier->purify(trim($_POST['organization_url']));
-        $isverified = (isset($_POST['isverified']) && $_POST['isverified'] == "1") ? 1 : 0;
+        $may_verify = match ($mode) {
+            'create' => has_permission('main.organizations.create'),
+            'modify' => has_permission('main.organizations.modify'),
+            default => false
+        };
+
+        $isverified = (
+            $may_verify
+            && ($_POST['isverified'] ?? '') === '1'
+        ) ? 1 : 0;
 
     if (strlen($name) === 0) {
         throw new Exception("Incorrect name format");
@@ -73,7 +83,8 @@ try {
                     organization_name=:oname,
                     organization_description=:odesc,
                     organization_socialmedia=:osm,
-                    organization_mail=:omail
+                    organization_mail=:omail,
+                    organization_verified=:isverified
                 WHERE ORG_ID=:oid');
 
         $db_query->execute([
@@ -81,6 +92,7 @@ try {
             'odesc' => $description,
             'osm' => $url,
             'omail' => $mail,
+            'isverified' => $isverified,
             'oid' => $oid
         ]);
     } else {
@@ -100,7 +112,7 @@ try {
             'omail' => $mail
         ]);
 
-        $org_id = $pdo->lastInsertId();
+        $oid = $pdo->lastInsertId();
 
         if (!has_permission('main.organizations.create')) {
             $db_query = $pdo->prepare('
@@ -110,10 +122,37 @@ try {
                 (:org_id, :user_id, :role)
             ');
             $db_query->execute([
-                'org_id' => $org_id,
+                'org_id' => $oid,
                 'user_id' => $_SESSION['AUTH_ID'],
                 'role' => "leader"
             ]);
+        }
+    }
+
+    $cc_permissions = array(
+        'main.channels.create_channel',
+        'main.display.channels.creatorcenter',
+        'main.tinyupload',
+        'main.solutions.exec.silent'
+    );
+
+    if ($isverified === 1) {
+        try {
+            foreach ($cc_permissions as $perm) {
+                $db_query = $pdo->prepare("INSERT INTO ORGANIZATION_PERMISSIONS (org_id, permission) VALUES (:oid, :perm)");
+                $db_query->execute(['oid' => $oid, 'perm' => $perm]);
+            }
+        } catch (Throwable $t) {
+            extended_exception_handler($t);
+        }
+    } else {
+        try {
+            foreach ($cc_permissions as $perm) {
+                $db_query = $pdo->prepare("DELETE FROM ORGANIZATION_PERMISSIONS WHERE org_id=:oid AND permission=:perm)");
+                $db_query->execute(['oid' => $oid, 'perm' => $perm]);
+            }
+        } catch (Throwable $t) {
+            extended_exception_handler($t);
         }
     }
 

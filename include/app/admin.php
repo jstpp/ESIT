@@ -406,6 +406,7 @@
         }
     </script>
 </dialog>
+<?php if (has_permission('main.organizations.invite')) { ?>
 <dialog id="active_invitations_dialog">
     <h2><?= __("Active invitations") ?></h2>
 
@@ -422,20 +423,20 @@
             ORDER BY expires_at
         ');
 
-        while ($invitation = $db_query->fetch()) {
-            ?>
+    while ($invitation = $db_query->fetch()) {
+        ?>
         <div class="invitation_item" data-oid="<?= (int) $invitation['org_id'] ?>" hidden>
             <input type="text" class="forminput" value="<?= htmlentities($invitation['url']) ?>" onclick="this.select();" readonly>
             <br />
             <small>
-                <?= __("Expires") ?>:
-                <?= htmlentities($invitation['expires_at']) ?>
+            <?= __("Expires") ?>:
+            <?= htmlentities($invitation['expires_at']) ?>
                 &emsp;
-                <?= __("Remaining uses") ?>:
-                <?= (int) $invitation['uses_left'] ?>
+            <?= __("Remaining uses") ?>:
+            <?= (int) $invitation['uses_left'] ?>
             </small>
         </div>
-        <?php } ?>
+    <?php } ?>
 
     <a class="button" onclick="document.getElementById('active_invitations_dialog').close();"><?= __("Close") ?></a>
     <script>
@@ -485,6 +486,7 @@
         }
     </script>
 </dialog>
+<?php } ?>
 <dialog id="role_dialog">
     <h2>Add role</h2>
     <form id="role_form" method="POST">
@@ -1092,10 +1094,12 @@
         echo('<div class="org_user org_row" id="user_' . $row['ORG_ID'] . '" style="background: linear-gradient(to right,' . (boolval($row['organization_verified']) ? "#3c643f" : "#b49f00") . ' 0%,var(--container-hover-bg) 1%);">
                 <b style="overflow: hidden;">&emsp;' . ((boolval($row['organization_verified'])) ? "<i class=\"fa-solid fa-school-circle-check\"></i>" : "<i class=\"fa-solid fa-circle-question\"></i>") . '&emsp;' . htmlentities($row['organization_name']) . '</b>
                 <a class="button" style="text-align: center;" href="' . $purifier->purify($row['organization_socialmedia']) . '">' . __('Website/social media') . '</a>
-                <a class="button" style="text-align: center;" data-org="' . $org_data . '" onclick="open_org_dialog(this);">' . __('Edit') . '</a>
-                <a class="button" style="text-align: center;" onclick="open_invitation_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invite') . '</a>
-                <a class="button" style="text-align: center;" onclick="open_active_invitations_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invitations') . '</a>
-            </div>');
+                <a class="button" style="text-align: center;" data-org="' . $org_data . '" onclick="open_org_dialog(this);">' . __('Edit') . '</a>');
+        if (has_permission('main.organizations.invite')) {
+            echo('<a class="button" style="text-align: center;" onclick="open_invitation_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invite') . '</a>
+                  <a class="button" style="text-align: center;" onclick="open_active_invitations_dialog(' . (int) $row['ORG_ID'] . ');">' . __('Invitations') . '</a>');
+        }
+        echo('</div>');
     }
     ?>
     <br />
@@ -1122,16 +1126,16 @@
 
             while ($row = $db_query->fetch()) {
                 $roles_data = htmlspecialchars(
-                    json_encode(array_map('strval', array_column(get_roles($row['USER_ID']), 'ROLE_ID'))),
+                    json_encode(array_map('strval', array_column(RolesManager::get_roles($row['USER_ID']), 'ROLE_ID'))),
                     ENT_QUOTES,
                     'UTF-8'
                 );
                 echo('<div class="org_user users_row" id="user_' . $row['USER_ID'] . '" data-roles="' . $roles_data . '">
-				<span>' . htmlentities(implode(', ', array_column(get_roles($row['USER_ID']), 'role_name'))) . '</span>
+				<span>' . htmlentities(implode(', ', array_column(RolesManager::get_roles($row['USER_ID']), 'role_name'))) . '</span>
 				<b><span id="name">' . htmlentities($row['name']) . '</span> <span id="surname">' . htmlentities($row['surname']) . '</span> (<span id="username">' . htmlentities($row['username']) . '</span>)</b>
 				<span id="mail">' . htmlentities($row['mail']) . '</span>
 				<span>' . __("Last login") . ': <b>' . $row['lastlogin'] . '</b></span>');
-                if (get_roles($row['USER_ID'])[0]['priority'] > $_SESSION['AUTH_ROLE']['priority']) {
+                if (RolesManager::get_roles($row['USER_ID'])[0]['priority'] > $_SESSION['AUTH_ROLE']['priority']) {
                     echo('<a class="button" onClick="modify_user(\'' . $row['USER_ID'] . '\');" style="text-align: center;"><i class="fa fa-edit"></i>&nbsp;' . __("Modify") . '</a>');
                 }
                 echo('</div>');

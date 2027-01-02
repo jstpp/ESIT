@@ -1,6 +1,6 @@
 <?php
 
-if (!is_logged_in() || !has_permission('main.portal.tinyupload')) {
+if (!is_logged_in() || !has_permission('main.tinyupload')) {
     kick();
 }
 

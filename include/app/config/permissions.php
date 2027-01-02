@@ -374,7 +374,7 @@
                     'permission_desc' => __("Controls the visibility of the Portal management navigation item when the portal is enabled.")
                 ),
                 array(
-                    'permission_key' => 'main.portal.tinyupload',
+                    'permission_key' => 'main.tinyupload',
                     'permission_desc' => __("Allows uploading images through the portal rich text editor.")
                 )
             )

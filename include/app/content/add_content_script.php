@@ -64,7 +64,12 @@ function process_content_save(array $file, string $mode, int $cid): string
 
 
     $sid = filter_var($_GET['sid'] ?? null, FILTER_VALIDATE_INT);
-if (!has_permission('main.channels.add_problem') || !$sid) {
+if (
+    (!has_permission('main.channels.add_problem')
+    && !has_permission('main.channels.' . $_GET['cid'] . ".write")
+    && !has_permission('main.channels.' . $_GET['cid'] . ".manage"))
+    || !$sid
+) {
     kick();
 }
 if (!isset($_POST['content_type']) || $_POST['content_type'] <= 5 || $_POST['content_type'] > 7) {

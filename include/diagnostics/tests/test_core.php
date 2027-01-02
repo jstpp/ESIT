@@ -11,14 +11,14 @@ try {
     ]);
 }
 
-    # get_roles():
+    # RolesManager::get_roles():
 try {
-    $temp = get_roles();
+    $temp = RolesManager::get_roles();
 } catch (Throwable $t) {
     extended_exception_handler($t);
     array_push($results, [
         "category" => "error",
-        "content" => "get_roles() doesn't work as expected!"
+        "content" => "RolesManager::get_roles() doesn't work as expected!"
     ]);
 }
 

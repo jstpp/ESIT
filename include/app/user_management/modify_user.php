@@ -31,11 +31,11 @@ try {
     if (!$user_id) {
         kick();
     }
-    if (get_roles($user_id)[0]['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
+    if (RolesManager::get_roles($user_id)[0]['priority'] < $_SESSION['AUTH_ROLE']['priority']) {
         kick();
     }
 
-    $actor_roles = get_roles();
+    $actor_roles = RolesManager::get_roles();
 
     if (empty($actor_roles)) {
         throw new Exception("Invalid user role.");

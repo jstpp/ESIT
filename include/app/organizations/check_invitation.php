@@ -62,6 +62,7 @@ try {
         'org_id' => $org_id,
         'user_id' => $_SESSION['AUTH_ID']
     ]);
+
     $pdo->commit();
 
     $db_query = $pdo->prepare('SELECT * FROM ORGANIZATIONS_MEMBERS INNER JOIN ORGANIZATIONS ON ORGANIZATIONS_MEMBERS.org_id=ORGANIZATIONS.ORG_ID WHERE user_id=:uid');

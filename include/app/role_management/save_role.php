@@ -31,7 +31,7 @@ function verify_permissions(array $permissions, array $available_permissions): b
 if (!is_logged_in()) {
     kick();
 }
-    $_SESSION['AUTH_ROLE'] = get_roles($_SESSION['AUTH_ID'])[0];
+    $_SESSION['AUTH_ROLE'] = RolesManager::get_roles($_SESSION['AUTH_ID'])[0];
 
 if (
         (isset($_POST['rid']) && strlen($_POST['rid']) > 0)

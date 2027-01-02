@@ -1,0 +1,143 @@
+html {
+    scroll-behavior: smooth;
+}
+
+:root {
+    --bg: rgba(39, 55, 71, 1);
+    --container-bg: rgba(32, 43, 54, 1);
+    --container-hover-bg: rgba(21, 33, 46, 1);
+    --container-hover-bg-textbox: rgba(6, 20, 34, 1);
+    --text: rgba(218, 226, 230, 1);
+    --horizontal-menu-bg: rgba(21, 33, 46, 1);
+    --vertical-menu-bg: rgba(32, 43, 54, 1);
+    --notifications-menu-bg: rgba(32, 43, 54, 0.8);
+    --highlight-color: rgba(0, 179, 255, 1);
+}
+[data-theme="light"] {
+    --bg: rgb(250, 250, 250);
+    --container-bg: rgba(200, 200, 200, 1);
+    --container-hover-bg:rgb(170, 170, 170);
+    --container-hover-bg-textbox: rgba(218, 226, 230, 1);
+    --text: rgba(62, 65, 69, 1);
+    --horizontal-menu-bg: rgba(165, 165, 165, 1);
+    --vertical-menu-bg: rgba(200, 200, 200, 1);
+    --notifications-menu-bg: rgba(200,200,200,0.8);
+    --highlight-color: rgba(0, 119, 255, 1);
+}
+[data-theme="dark"] {
+    --bg: rgba(39, 55, 71, 1);
+    --container-bg: rgba(32, 43, 54, 1);
+    --container-hover-bg: rgba(21, 33, 46, 1);
+    --container-hover-bg-textbox: rgba(6, 20, 34, 1);
+    --horizontal-menu-bg: rgba(21, 33, 46, 1);
+    --vertical-menu-bg: rgba(32, 43, 54, 1);
+    --notifications-menu-bg: rgba(32, 43, 54, 0.8);
+    --highlight-color: rgba(0, 179, 255, 1);
+}
+body {
+    margin: 0;
+    background-color: var(--bg);
+    font-size: 1vw;
+    font-family: 'Montserrat';
+    color: var(--text);
+}
+
+#page_content {
+    width: 82vw;
+    margin-top: 3vw;
+    float: right;
+    -webkit-animation: entrance 1s;
+    animation: entrance 1s;
+}
+@keyframes entrance {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+.window {
+    width: calc(95% - 0.5vmax);
+    margin-left: 2%;
+    margin-right: 2%;
+    margin-top: 1vw;
+    padding: 0.5vmax;
+    background-color: var(--container-bg);
+    box-shadow: 0 0.1vmax 0.3vmax 0.1vmax var(--container-hover-bg);
+    border-radius: 0.5vw;
+}
+.window .window_title {
+    margin-left: 5%;
+    margin-top: 1.5vw;
+}
+.window a {
+    text-decoration: none;
+    color: var(--highlight-color);
+}
+.button {
+    padding: 0.8vw 1vw;
+    float: right;
+    text-decoration: none;
+    margin-left: 0.5vw;
+    margin-right: 5%;
+    background-color: var(--highlight-color);
+    color: white !important;
+    border-radius: 0.5vmax;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.window .button:hover {
+    background-color:rgb(0, 121, 173);
+}
+.dark-box {
+    background-color: var(--container-hover-bg);
+    padding: 1vmax;
+    border-radius: 0.5vmax;
+    width: auto;
+    margin-top: 0.5vmax;
+    margin-left: 5%;
+    margin-right: 5%;
+}
+
+.forminput_2 {
+    background: transparent;
+    outline: none;
+    border: none;
+    border-bottom: 0.3vmin solid rgb(204, 204, 204);
+    font: inherit;
+    width: 98%;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 2vmin;
+    padding: 1% 1%;
+}
+.forminput, .dark-box input[type="text"], .dark-box input[type="password"]
+{
+    background-color: var(--container-hover-bg-textbox);
+    outline: none;
+    border: none;
+    color: var(--text);
+    font: inherit;
+    padding: 0.5vmax;
+    margin-top: 0.5vmax;
+    border-radius: 0.5vmax;
+}
+.data-invalid {
+    color: rgb(184, 1, 0);
+    margin-left: 1vmax;
+}
+.data-invalid:before {
+    position: relative;
+    left: -1vmax;
+    content: "✖";
+}
+.data-valid {
+    color: rgb(5, 149, 0);
+    margin-left: 1vmax;
+}
+.data-valid:before {
+    position: relative;
+    left: -1vmax;
+    content: "✔";
+}
